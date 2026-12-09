@@ -670,7 +670,8 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
   const walk = (element: Element, parentOpacity: number, isDeferred = false, style = getComputedStyle(element), measured?: DOMRect) => {
     if (skip?.(element)) return
     if (style.display === 'none' || style.visibility === 'hidden') return
-    const opacity = parentOpacity * Number(style.opacity)
+    const ownOpacity = element.hasAttribute('data-blur-source') ? 1 : Number(style.opacity)
+    const opacity = parentOpacity * ownOpacity
     if (opacity < 0.01) return
     if (!isDeferred && element !== root && (style.position === 'fixed' || style.position === 'sticky')) {
       deferred.push({ element, opacity: parentOpacity })

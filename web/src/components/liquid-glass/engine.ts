@@ -1632,6 +1632,8 @@ function createEngine(): GlassEngine | null {
   gl.enableVertexAttribArray(attr)
   gl.vertexAttribPointer(attr, 2, gl.FLOAT, false, 0, 0)
 
+  const IS_COARSE = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches
+
   // Shared canvases for textured lenses: what lies beneath, and what rides on top.
   // Each view keeps its own pair of textures, so a frame that only moves the light re-uses them.
   const layer = () => {
@@ -2427,7 +2429,7 @@ function createEngine(): GlassEngine | null {
       st.width = `${m.width}px`
       st.height = `${m.height}px`
     }
-    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    const dpr = Math.min(window.devicePixelRatio || 1, IS_COARSE ? 1.5 : 2)
     const devW = Math.max(2, Math.round(m.width * dpr))
     const devH = Math.max(2, Math.round(m.height * dpr))
     if (v.canvas.width !== devW || v.canvas.height !== devH) {
@@ -2821,9 +2823,12 @@ function createEngine(): GlassEngine | null {
       }
       nears.clear()
     }
-    const due: { v: GlassView; refresh: boolean; repaint: boolean }[] = []
+    const due: { v: GlassView; refresh: boolean; repaint: boolean; moving: boolean }[] = []
     let regroup = meltsChanged
     meltsChanged = false
+    const scrollBusy =
+      typeof window !== 'undefined' &&
+      now < ((window as unknown as { __ivScrollUntil?: number }).__ivScrollUntil ?? 0)
     for (const v of views) {
       const stepped = v.step(dt, still)
       // After the view's own springs: its `grow` is this frame's.
@@ -2835,7 +2840,8 @@ function createEngine(): GlassEngine | null {
       const glowing = lit || flashing
       if (moving || glowing) running = busy = true
       const melts = melting && v.button === true
-      if (melts && v.visible !== shownButtons.has(v)) regroup = true
+      // Don't trigger full-page cohesion regrouping mid-scroll just because already-painted buttons scrolled in/out of view.
+      if (melts && !scrollBusy && v.visible !== shownButtons.has(v)) regroup = true
       if (!v.visible) continue
       const again = v.repaint === true
       if (moving || glowing || v.dirty || again || relight) {
@@ -2843,18 +2849,23 @@ function createEngine(): GlassEngine | null {
         v.dirty = false
         v.repaint = false
         // Only the light moved: the layers are as they were, so they are not painted again.
-        if (melts) due.push({ v, refresh, repaint: moving || refresh || again })
+        if (melts) due.push({ v, refresh, repaint: moving || refresh || again, moving: moving || glowing })
         else draw(v, refresh, moving || refresh || again)
       }
     }
     if (melting && (due.length || regroup)) {
-      const lensOf = new Map<GlassView, GlassLens | null>()
-      for (const d of due) lensOf.set(d.v, d.v.lens(d.refresh))
-      const { changed, regrouped } = cohere(lensOf)
-      // A button whose neighbours moved is drawn again too; one that melts into other glass now (or
-      // no longer) paints what lies behind it again, leaving that glass out (or taking it back in).
-      for (const d of due) draw(d.v, d.refresh, d.repaint || regrouped.has(d.v), lensOf.get(d.v))
-      for (const v of changed) if (v.visible && !due.some((d) => d.v === v)) draw(v, false, regrouped.has(v), lensOf.get(v))
+      const needCohere = regroup || due.some((d) => d.refresh || d.moving)
+      if (!needCohere) {
+        for (const d of due) draw(d.v, d.refresh, d.repaint)
+      } else {
+        const lensOf = new Map<GlassView, GlassLens | null>()
+        for (const d of due) lensOf.set(d.v, d.v.lens(d.refresh))
+        const { changed, regrouped } = cohere(lensOf)
+        // A button whose neighbours moved is drawn again too; one that melts into other glass now (or
+        // no longer) paints what lies behind it again, leaving that glass out (or taking it back in).
+        for (const d of due) draw(d.v, d.refresh, d.repaint || regrouped.has(d.v), lensOf.get(d.v))
+        for (const v of changed) if (v.visible && !due.some((d) => d.v === v)) draw(v, false, regrouped.has(v), lensOf.get(v))
+      }
     }
     // A view may have woken the engine during this frame (a popup that has just gone back in
     // does): the next frame is then already asked for, and asking again would start a second
@@ -2970,8 +2981,8 @@ function createEngine(): GlassEngine | null {
   window.addEventListener(
     'pointermove',
     (e) => {
-      // Only the held pointer counts (a lens may come under it): one that moves over the page without pressing asks for nothing.
-      if (!LIGHT.on || e.pointerId !== beam.id) return
+      // Only a held fine pointer counts: touch scrolls don't have a hover cursor and shouldn't wake every glass surface.
+      if (!LIGHT.on || e.pointerType === 'touch' || e.pointerId !== beam.id) return
       beam.x = e.clientX
       beam.y = e.clientY
       beam.over = e.target
@@ -2983,6 +2994,9 @@ function createEngine(): GlassEngine | null {
     'pointerdown',
     (e) => {
       if (!LIGHT.on || e.button !== 0 || HANDED_ON.has(e)) return
+      // On touch devices, touching empty scrollable background shouldn't relight & redraw every glass surface on screen.
+      const onGlass = e.target instanceof Element && !!e.target.closest('[data-glass-host],[data-glass-anchor],[data-glass-popup]')
+      if (e.pointerType === 'touch' && !onGlass) return
       beam.x = e.clientX
       beam.y = e.clientY
       beam.over = e.target
@@ -2994,8 +3008,12 @@ function createEngine(): GlassEngine | null {
   const lift = (e: PointerEvent) => {
     if (e.pointerId !== beam.id) return
     beam.id = -1
-    for (const s of lights.values()) s.press = false
-    lightMoved()
+    let hadPress = false
+    for (const s of lights.values()) {
+      if (s.press) hadPress = true
+      s.press = false
+    }
+    if (hadPress || e.pointerType !== 'touch') lightMoved()
   }
   window.addEventListener('pointerup', lift, { passive: true, capture: true })
   window.addEventListener('pointercancel', lift, { passive: true, capture: true })

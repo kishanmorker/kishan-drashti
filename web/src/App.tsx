@@ -2,139 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { GlassActionButton } from '@/components/liquid-glass/glass-action-button'
 import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassCard } from '@/components/liquid-glass/glass-card'
+import { InvitationPages, prefetchScrollBlur } from '@/components/InvitationPages'
 import { LanguageSelect, type LangCode } from '@/components/LanguageSelect'
+import { COPY } from '@/data/invitationData'
 
 // Poppy Ruby → Crimson → Rich Gold → Warm Ivory radial wave palette for GlassActionButton sweep
 const ROYAL_WAVE = ['#8a0826', '#d9143e', '#f2b854', '#fff6e0'] as const
-
-const COPY: Record<
-  LangCode,
-  {
-    blessing: string
-    eyebrow1: string
-    eyebrow3: string
-    groom: string
-    conjunction: string
-    bride: string
-    shlokaLine1: string
-    shlokaLine2: string
-    // Card 1 — 3-part Ceremonial Date Crest
-    dayCaption: string
-    weekday: string
-    tithi: string
-    dayNum: string
-    monthYear: string
-    venueCaption: string
-    cityShort: string
-    areaShort: string
-    kuldeviFull: string
-    // Card 3 — Nested Glass Pills
-    datePill: string
-    venuePill: string
-    // Action Button
-    actionIdle: string
-    actionPending: string
-    actionSuccess: string
-    // First screen (Mangalacharan) after welcome
-    firstEyebrow: string
-    firstHeading: string
-    firstDotDate: string
-    scrollHint: string
-    replayWelcome: string
-    guestPrefix: string
-  }
-> = {
-  gu: {
-    blessing: '॥ શ્રી ગણેશાય નમઃ ॥',
-    eyebrow1: 'શુભ લગ્ન કંકોત્રી',
-    eyebrow3: 'શુભ લગ્ન આમંત્રણ',
-    groom: 'આરવ',
-    conjunction: 'સંગ',
-    bride: 'પ્રિયા',
-    shlokaLine1: 'વક્રતુંડ મહાકાય સૂર્યકોટિ સમપ્રભ ।',
-    shlokaLine2: 'નિર્વિઘ્નં કુરુ મે દેવ સર્વકાર્યેષુ સર્વદા ॥',
-    dayCaption: 'શુભ દિવસ',
-    weekday: 'શુક્રવાર',
-    tithi: 'મહા સુદ છઠ',
-    dayNum: '૧૨',
-    monthYear: 'ફેબ્રુઆરી ૨૦૨૭',
-    venueCaption: 'શુભ સ્થળ',
-    cityShort: 'સુરત',
-    areaShort: 'પાલ · અડાજણ',
-    kuldeviFull: 'શ્રી ખોડિયાર માતાજીની અસીમ કૃપાથી',
-    datePill: '૧૨ ફેબ્રુઆરી ૨૦૨૭ · શુક્રવાર',
-    venuePill: 'મંગલમ પેલેસ, સુરત',
-    actionIdle: 'કંકોત્રી ખોલો',
-    actionPending: 'ખુલી રહી છે',
-    actionSuccess: 'પધારો',
-    firstEyebrow: 'શુભારંભ',
-    firstHeading: '॥ શ્રી ગણેશાય નમઃ ॥',
-    firstDotDate: '૧૨ · ૦૨ · ૨૦૨૭',
-    scrollHint: 'નીચે સ્ક્રોલ કરો',
-    replayWelcome: 'સ્વાગત સ્ક્રીન',
-    guestPrefix: 'પ્રિય',
-  },
-  en: {
-    blessing: '॥ SHREE GANESHAYA NAMAH ॥',
-    eyebrow1: 'ROYAL WEDDING KANKOTRI',
-    eyebrow3: 'WEDDING INVITATION',
-    groom: 'Aarav',
-    conjunction: 'weds',
-    bride: 'Priya',
-    shlokaLine1: 'Vakratunda Mahakaya Suryakoti Samaprabha,',
-    shlokaLine2: 'Nirvighnam Kuru Me Deva Sarvakaryeshu Sarvada.',
-    dayCaption: 'AUSPICIOUS DAY',
-    weekday: 'Friday',
-    tithi: 'Maha Sud 6',
-    dayNum: '12',
-    monthYear: 'February 2027',
-    venueCaption: 'VENUE',
-    cityShort: 'Surat',
-    areaShort: 'Pal · Adajan',
-    kuldeviFull: 'With the infinite grace of Maa Khodiyar',
-    datePill: '12 February 2027 · Friday',
-    venuePill: 'Mangalam Palace, Surat',
-    actionIdle: 'Open Invitation',
-    actionPending: 'Opening',
-    actionSuccess: 'Welcome',
-    firstEyebrow: 'AUSPICIOUS BEGINNING',
-    firstHeading: '॥ Shree Ganeshaya Namah ॥',
-    firstDotDate: '12 · 02 · 2027',
-    scrollHint: 'Scroll down',
-    replayWelcome: 'Welcome screen',
-    guestPrefix: 'Dear',
-  },
-  hi: {
-    blessing: '॥ श्री गणेशाय नमः ॥',
-    eyebrow1: 'शुभ विवाह पत्रिका',
-    eyebrow3: 'शुभ विवाह निमंत्रण',
-    groom: 'आरव',
-    conjunction: 'संग',
-    bride: 'प्रिया',
-    shlokaLine1: 'वक्रतुंड महाकाय सूर्यकोटि समप्रभ ।',
-    shlokaLine2: 'निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ॥',
-    dayCaption: 'शुभ दिवस',
-    weekday: 'शुक्रवार',
-    tithi: 'माघ शुक्ल षष्ठी',
-    dayNum: '१२',
-    monthYear: 'फ़रवरी २०२७',
-    venueCaption: 'शुभ स्थल',
-    cityShort: 'सूरत',
-    areaShort: 'पाल · अडाजण',
-    kuldeviFull: 'श्री खोड़ियार माताजी की असीम कृपा से',
-    datePill: '१२ फ़रवरी २०२७ · शुक्रवार',
-    venuePill: 'मंगलम पैलेस, सूरत',
-    actionIdle: 'निमंत्रण खोलें',
-    actionPending: 'खुल रहा है',
-    actionSuccess: 'स्वागत है',
-    firstEyebrow: 'शुभारंभ',
-    firstHeading: '॥ श्री गणेशाय नमः ॥',
-    firstDotDate: '१२ · ०२ · २०२७',
-    scrollHint: 'नीचे स्क्रॉल करें',
-    replayWelcome: 'स्वागत स्क्रीन',
-    guestPrefix: 'प्रिय',
-  },
-}
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -180,6 +53,21 @@ export default function App() {
     return raw.replace(/[\u0000-\u001F\u007F<>{}[\]\\`|^]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40)
   }, [])
 
+  // Silently prefetch Three.js + GSAP + Lenis progressive blur chunk during browser idle so Welcome paints fast
+  // and opening the Kankotri is completely instant on mobile devices.
+  useEffect(() => {
+    const win = window as unknown as {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number
+      cancelIdleCallback?: (id: number) => void
+    }
+    if (typeof win.requestIdleCallback === 'function') {
+      const id = win.requestIdleCallback(() => prefetchScrollBlur(), { timeout: 1400 })
+      return () => win.cancelIdleCallback?.(id)
+    }
+    const id = window.setTimeout(() => prefetchScrollBlur(), 650)
+    return () => window.clearTimeout(id)
+  }, [])
+
   const handleLangChange = useCallback(
     (next: LangCode) => {
       if (next === lang) return
@@ -210,6 +98,7 @@ export default function App() {
   }, [])
 
   const handleOpenAction = useCallback(async () => {
+    prefetchScrollBlur()
     playSoftBell(muted)
     await wait(450)
   }, [muted])
@@ -231,111 +120,19 @@ export default function App() {
       {/* Mobile Invitation Column */}
       <div className="relative h-full w-full max-w-[430px] overflow-hidden bg-[#FAF1E2] shadow-[0_0_80px_rgba(0,0,0,0.65)]">
         {/* =================================================================
-            FIRST SCREEN AFTER WELCOME: MANGALACHARAN (revealed directly behind WebGL2 wave)
+            SCROLLABLE INVITATION PAGES (Mangalacharan -> Couple -> Date -> 4 Events -> Family -> Closing)
+            with Scroll-Driven Progressive Blur (Three.js + GSAP + Lenis) at top & bottom
            ================================================================= */}
-        <section
-          aria-hidden={!firstVisible}
-          className={`absolute inset-0 ${
-            firstVisible ? 'z-20 opacity-100' : 'pointer-events-none z-0 opacity-0'
-          }`}
-        >
-          <img
-            src="./assets/optimized/ref_hero_arch.webp"
-            alt=""
-            className="absolute inset-0 h-full w-full object-cover object-center"
-            style={{ filter: 'saturate(1.08)' }}
-          />
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(ellipse 68% 42% at 54% 28%, rgba(255,251,245,0.72) 0%, rgba(255,248,240,0.28) 55%, transparent 100%)',
-            }}
-          />
-
-          {firstVisible && (
-            <div className="absolute inset-x-4 top-[max(14px,env(safe-area-inset-top))] z-30 flex items-center justify-between">
-              <GlassButton
-                size="sm"
-                tint={0.58}
-                onClick={handleReplay}
-                className="text-[#541420] data-[glass-tone=dark]:text-[#FFF9F0] data-[glass-tone=light]:text-[#541420]"
-                iconPosition="start"
-                icon={
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-                    <path d="M3 3v5h5" />
-                  </svg>
-                }
-              >
-                {t.replayWelcome}
-              </GlassButton>
-
-              <GlassButton
-                size="sm"
-                tint={0.58}
-                aria-label={muted ? 'Unmute audio' : 'Mute audio'}
-                onClick={() => setMuted((m) => !m)}
-                className="!size-10 !px-0 text-[#541420] data-[glass-tone=dark]:text-[#FFF9F0] data-[glass-tone=light]:text-[#541420]"
-              >
-                {muted ? (
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="size-[18px]">
-                    <path d="M11 5 6 9H2v6h4l5 4V5Z" />
-                    <path d="m22 9-6 6M16 9l6 6" />
-                  </svg>
-                ) : (
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="size-[18px]">
-                    <path d="M9 18V5l12-2v13" />
-                    <circle cx="6" cy="18" r="3" />
-                    <circle cx="18" cy="16" r="3" />
-                  </svg>
-                )}
-              </GlassButton>
-            </div>
-          )}
-
-          <div className="relative z-10 flex h-full flex-col items-center justify-between px-7 pt-[clamp(84px,12%,118px)] pb-[max(34px,calc(env(safe-area-inset-bottom)+24px))] text-center">
-            <div className="flex flex-col items-center pl-4">
-              <p className="font-sans-gu text-[12px] font-semibold tracking-[0.14em] text-[#7A2430]">{t.firstEyebrow}</p>
-              <h2 className="font-rasa mt-1 text-[clamp(23px,6.2vw,26px)] font-bold text-[#4A0C17]">{t.firstHeading}</h2>
-
-              <div className="my-3 size-[clamp(78px,11.5%,96px)] overflow-hidden rounded-full border-2 border-[#EBC97C] bg-white/70 p-1 shadow-[0_12px_26px_rgba(74,10,20,0.22)]">
-                <img src="./assets/optimized/ganesh.webp" alt="" className="h-full w-full rounded-full object-cover" />
-              </div>
-
-              <p className="font-rasa text-[clamp(15px,4vw,16.5px)] leading-[1.58] font-semibold text-[#52131E]">
-                {t.shlokaLine1}
-                <br />
-                {t.shlokaLine2}
-              </p>
-
-              <div className="my-2 flex w-32 items-center justify-center gap-2 text-[#B68438]">
-                <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#B68438]/60 to-transparent" />
-                <span className="text-[10px]">✦</span>
-                <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#B68438]/60 to-transparent" />
-              </div>
-
-              <p className="font-rasa text-[15px] font-semibold text-[#6A1A26]">{t.kuldeviFull}</p>
-              <p className="font-kankotri mt-1 text-[16.5px] tracking-[0.10em] text-[#4A0C17]">{t.firstDotDate}</p>
-            </div>
-
-            {firstVisible && (
-              <GlassButton
-                material="tinted"
-                size="md"
-                className="bg-[#5A0E18]/90 text-[#FFF8EC]"
-                icon={
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="m6 9 6 6 6-6" />
-                  </svg>
-                }
-              >
-                {t.scrollHint}
-              </GlassButton>
-            )}
-          </div>
-        </section>
+        <InvitationPages
+          visible={firstVisible}
+          lang={lang}
+          displayLang={displayLang}
+          langTransitionClass={langTransitionClass}
+          muted={muted}
+          onLangChange={handleLangChange}
+          onToggleMute={() => setMuted((m) => !m)}
+          onReplayWelcome={handleReplay}
+        />
 
         {/* =================================================================
             WELCOME / SEAL SCREEN — OPTION A: UDAIPUR SUNSET ARCH & LAKE PALACE

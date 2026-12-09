@@ -65,7 +65,7 @@ import { GlassStyles, whenSettled, type GlassOptics } from './glass-layer'
 
 const DESIGN_HEIGHT = 120
 /** The control is GlassButton's glass: its tint, no frost, its light and shadow. */
-const TINT = 0.6
+const TINT = 0.34
 /**
  * The surface wears the glass of everything that opens over the page (a dialog's pane has the same
  * values, glass-dialog.tsx), from the moment it leaves the control. It is tuned over a page of
@@ -1420,7 +1420,13 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     // A scroll changes what lies behind, never the glass: colours and sizes are not read again.
     // (When it is the page that scrolls, the glass and what is behind it go by together.)
     const onScroll = (ev: Event) => {
-      if (!(ev.target instanceof Element)) for (const p of [...pages, panelPage]) if (p) p.scrolled = true
+      if (!view.visible) return
+      const boxEl = ev.target instanceof Element ? ev.target : null
+      if (!boxEl) {
+        for (const p of [...pages, panelPage]) if (p) p.scrolled = true
+      } else if (boxEl.hasAttribute('data-glass-scroll-host')) {
+        return
+      }
       if (triggerView) triggerView.repaint = true
       if (panelView) panelView.repaint = true
       e.wake()

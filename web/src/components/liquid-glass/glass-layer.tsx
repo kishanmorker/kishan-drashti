@@ -248,6 +248,120 @@ const SETTLE = { after: 120, apart: 50 }
 /** When the next of those pictures may be taken, and when glass with room in its picture last moved. */
 let settleFrom = 0
 let movedAt = 0
+/** While an inner scroll host is actively scrolling on mobile, hold off off-screen pre-warm draws until idle. */
+let scrollHostBusyUntil = 0
+
+/** Cached `img[data-glass-bg]` list per root element (avoids querySelectorAll on every scroll frame). */
+const glassBgCache = new WeakMap<Element, HTMLImageElement[]>()
+function getGlassBgImages(root: Element): HTMLImageElement[] {
+  let list = glassBgCache.get(root)
+  if (!list || !list.length || !list[0].isConnected) {
+    list = Array.from(root.querySelectorAll<HTMLImageElement>('img[data-glass-bg]'))
+    glassBgCache.set(root, list)
+  }
+  return list
+}
+
+/**
+ * Background idle pre-warm queue for scrolling glass cards/buttons.
+ * Trickle-paints 1 offscreen glass every ~55 ms ONLY while the scroll host is completely idle,
+ * so every page's WebGL2 LiquidGlass is ALREADY rendered before the user ever flicks to it.
+ */
+type PrewarmTask = { el: Element; run: () => boolean }
+const prewarmQueue: PrewarmTask[] = []
+let prewarmTimer = 0
+function pumpPrewarmQueue() {
+  prewarmTimer = 0
+  if (!prewarmQueue.length) return
+  if (document.visibilityState === 'hidden') {
+    prewarmTimer = window.setTimeout(pumpPrewarmQueue, 400)
+    return
+  }
+  const now = performance.now()
+  const busyUntil = Math.max(scrollHostBusyUntil, (window as unknown as { __ivScrollUntil?: number }).__ivScrollUntil ?? 0)
+  if (now < busyUntil) {
+    prewarmTimer = window.setTimeout(pumpPrewarmQueue, Math.min(busyUntil - now + 24, 180))
+    return
+  }
+  // Pick the task closest to the viewport (top-to-bottom natural reading order)
+  while (prewarmQueue.length) {
+    const task = prewarmQueue.shift()!
+    if (!task.el.isConnected) continue
+    if (task.run()) break
+  }
+  if (prewarmQueue.length) {
+    prewarmTimer = window.setTimeout(pumpPrewarmQueue, 55)
+  }
+}
+function enqueuePrewarm(task: PrewarmTask) {
+  prewarmQueue.push(task)
+  if (!prewarmTimer) prewarmTimer = window.setTimeout(pumpPrewarmQueue, 120)
+}
+function removePrewarm(el: Element) {
+  for (let i = prewarmQueue.length - 1; i >= 0; i--) {
+    if (prewarmQueue[i].el === el) prewarmQueue.splice(i, 1)
+  }
+}
+
+/**
+ * Ultra-fast direct canvas image painter (< 0.1 ms) using 9-arg exact source-rect crop
+ * for glass sitting over full-bleed `<img data-glass-bg>` artwork.
+ */
+export function drawGlassBgFast(
+  ctx: CanvasRenderingContext2D,
+  root: Element,
+  origin: { left: number; top: number },
+  region: { left: number; top: number; right: number; bottom: number },
+): { painted: boolean; theme?: 'light' | 'dark' } {
+  const imgs = getGlassBgImages(root)
+  if (!imgs.length) return { painted: false }
+  const midY = (region.top + region.bottom) * 0.5
+  let painted = false
+  let theme: 'light' | 'dark' | undefined
+  for (let i = 0; i < imgs.length; i++) {
+    const img = imgs[i]
+    if (!img.complete || img.naturalWidth === 0 || img.naturalHeight === 0) continue
+    const r = img.getBoundingClientRect()
+    if (r.width <= 0 || r.height <= 0) continue
+    const clipL = Math.max(r.left, region.left)
+    const clipT = Math.max(r.top, region.top)
+    const clipR = Math.min(r.right, region.right)
+    const clipB = Math.min(r.bottom, region.bottom)
+    if (clipR <= clipL || clipB <= clipT) continue
+    if (r.top <= midY && r.bottom >= midY) {
+      const t = img.dataset.glassTheme
+      if (t === 'dark' || t === 'light') theme = t
+    }
+    const scale = Math.max(r.width / img.naturalWidth, r.height / img.naturalHeight)
+    const dispW = img.naturalWidth * scale
+    const dispH = img.naturalHeight * scale
+    const alignY = img.dataset.glassBgPos === 'bottom' ? 1 : 0.5
+    const imgX = r.left + (r.width - dispW) * 0.5
+    const imgY = r.top + (r.height - dispH) * alignY
+    const sx = Math.max(0, (clipL - imgX) / scale)
+    const sy = Math.max(0, (clipT - imgY) / scale)
+    const sw = Math.min(img.naturalWidth - sx, (clipR - clipL) / scale)
+    const sh = Math.min(img.naturalHeight - sy, (clipB - clipT) / scale)
+    if (sw <= 0.5 || sh <= 0.5) continue
+    ctx.drawImage(img, sx, sy, sw, sh, clipL - origin.left, clipT - origin.top, clipR - clipL, clipB - clipT)
+    painted = true
+  }
+  return { painted, theme }
+}
+
+/** Quickly reads the active `data-glass-theme` ('light' | 'dark') of the background image at viewport `y`. */
+export function sampleScrollHostTheme(scrollHost: Element, y: number): 'light' | 'dark' | undefined {
+  const imgs = getGlassBgImages(scrollHost)
+  for (let i = 0; i < imgs.length; i++) {
+    const img = imgs[i]
+    const r = img.getBoundingClientRect()
+    if (r.top <= y && r.bottom >= y) {
+      const t = img.dataset.glassTheme
+      if (t === 'dark' || t === 'light') return t
+    }
+  }
+  return undefined
+}
 /**
  * Asks for a picture of the page once things have come to rest (SETTLE): `take` runs when no
  * glass with room in its picture still moves and no other glass has just taken its own. `hold`
@@ -1069,7 +1183,13 @@ export function GlassLayer({
             paint: (around, reach) => {
               const r = host.getBoundingClientRect()
               const box = { left: r.left + (r.width - w) / 2 - padX, top: r.top + (r.height - h) / 2 - padTop, width: w + 2 * padX + spare, height: h + padTop + padBottom }
-              drawAround(around, (backdrop ? host.closest(backdrop) : null) ?? document.body, box, reach, {
+              const nestedInGlass = !!host.parentElement?.closest('[data-glass-host]')
+              const root = (backdrop ? host.closest(backdrop) : null) ?? document.body
+              if (!nestedInGlass && backdrop === 'section') {
+                const region = { left: box.left - reach, top: box.top - reach, right: box.left + box.width + reach, bottom: box.top + box.height + reach }
+                if (drawGlassBgFast(around, root, box, region).painted) return
+              }
+              drawAround(around, root, box, reach, {
                 skip: (el) => el === host || el.hasAttribute('data-glass-skip') || (!!except && el.matches(except)),
                 onStale: dirty,
               })
@@ -1084,7 +1204,9 @@ export function GlassLayer({
                   page.fill = fill
                   back.fillStyle = fill
                   back.fillRect(-padX, -padTop, w + 2 * padX + spare, h + padTop + padBottom)
+                  const nestedInGlass = !!host.parentElement?.closest('[data-glass-host]')
                   const root = (backdrop ? host.closest(backdrop) : null) ?? document.body
+                  const useFastBg = !nestedInGlass && backdrop === 'section'
                   const r = host.getBoundingClientRect()
                   const lx = r.left + (r.width - w) / 2
                   const ly = r.top + (r.height - h) / 2
@@ -1144,9 +1266,14 @@ export function GlassLayer({
                   // phone. It takes one once the scroll has ended instead, for what the scroll brought in.
                   // (Glass inside its picture takes the next one where it comes to rest, or at once
                   // when the colour of the page itself has changed: a theme.)
-                  const aged = now - page.at > (live ? 12 : 120)
+                  const aged = now - page.at > (live ? 12 : 200)
                   const carried = rides && byScroll
-                  const again = !!page.ctx && (page.stale || (holds ? recoloured : (moved && !rides) || (aged && !carried)))
+                  const busyUntil = Math.max(scrollHostBusyUntil, (window as unknown as { __ivScrollUntil?: number }).__ivScrollUntil ?? 0)
+                  const scrollBusy = !useFastBg && now < busyUntil
+                  const again =
+                    !!page.ctx &&
+                    !scrollBusy &&
+                    (page.stale || (holds ? recoloured : (moved && !rides) || (aged && !carried)))
                   clearTimeout(page.timer)
                   page.timer = 0
                   if (page.ctx && again) {
@@ -1179,19 +1306,22 @@ export function GlassLayer({
                     pc2.clearRect(0, 0, page.canvas.width, page.canvas.height)
                     pc2.setTransform(at.a, at.b, at.c, at.d, at.e + ex, at.f + ey)
                     const found = { pinned: [] as Element[], touched: false, loose: false }
-                    drawDom(pc2, root, {
-                      origin: { left: lx, top: ly },
-                      region: reach,
-                      // (What is pinned to the viewport is pictured where the glass itself is, not in the room around it.)
-                      pinnedIn: region,
-                      skip: (el) => el === host || el.hasAttribute('data-glass-skip') || !!view.near?.includes(el) || (!!except && el.matches(except)),
-                      onStale: () => {
-                        page.stale = true
-                        view.dirty = true
-                        engine.wake()
-                      },
-                      found,
-                    })
+                    const fastDone = useFastBg && drawGlassBgFast(pc2, root, { left: lx, top: ly }, reach).painted
+                    if (!fastDone) {
+                      drawDom(pc2, root, {
+                        origin: { left: lx, top: ly },
+                        region: reach,
+                        // (What is pinned to the viewport is pictured where the glass itself is, not in the room around it.)
+                        pinnedIn: region,
+                        skip: (el) => el === host || el.hasAttribute('data-glass-skip') || !!view.near?.includes(el) || (!!except && el.matches(except)),
+                        onStale: () => {
+                          page.stale = true
+                          view.dirty = true
+                          engine.wake()
+                        },
+                        found,
+                      })
+                    }
                     page.pinned = found.pinned
                     page.rigid = !found.loose
                     page.painted = []
@@ -1255,6 +1385,10 @@ export function GlassLayer({
         if (ready) return
         ready = true
         host.dataset.glassReady = ''
+        // If this was an offscreen background pre-warm, release active visibility immediately while keeping the painted canvas pixels!
+        if (!inViewport && scrollRoot) {
+          view.visible = false
+        }
       },
       lost: () => {
         delete host.dataset.glassReady
@@ -1321,11 +1455,62 @@ export function GlassLayer({
     target.addEventListener('pointercancel', onUp)
     target.addEventListener('pointerenter', onEnter)
     target.addEventListener('pointerleave', onLeave)
-    const io = new IntersectionObserver(([entry]) => {
-      view.visible = entry.isIntersecting
-      dirty()
-    })
+    let scrollSettleTimer = 0
+    let inViewport = false
+    const scrollRoot = host.closest('[data-glass-scroll-host]')
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        inViewport = entry.isIntersecting
+        if (!inViewport) {
+          view.visible = false
+          return
+        }
+        // Already-painted glass inside a scroll host already holds its crisp WebGL2 canvas pixels;
+        // no need to re-wake WebGL or re-snapshot on scroll re-entry!
+        if (ready && scrollRoot) {
+          view.visible = true
+          return
+        }
+        view.visible = true
+        dirty()
+      },
+      // Observe viewport + slight margin; offscreen pages are cleanly trickle-prewarmed while idle below
+      scrollRoot ? { root: scrollRoot, rootMargin: '180px 0px 180px 0px' } : undefined,
+    )
     io.observe(host)
+    if (scrollRoot && clear) {
+      enqueuePrewarm({
+        el: host,
+        run: () => {
+          if (ready || inViewport) return false
+          // Ensure section background image is already decoded so fast-path paint succeeds in < 0.1ms
+          const secImg = host.closest('section')?.querySelector<HTMLImageElement>('img[data-glass-bg]')
+          if (secImg && (!secImg.complete || secImg.naturalWidth === 0)) {
+            secImg.addEventListener(
+              'load',
+              () => {
+                if (!ready && host.isConnected) {
+                  enqueuePrewarm({
+                    el: host,
+                    run: () => {
+                      if (ready || inViewport) return false
+                      view.visible = true
+                      dirty()
+                      return true
+                    },
+                  })
+                }
+              },
+              { once: true },
+            )
+            return false
+          }
+          view.visible = true
+          dirty()
+          return true
+        },
+      })
+    }
     const ro = new ResizeObserver(dirty)
     ro.observe(host)
     // The host's owner resized it by hand and says so (see the top of this file).
@@ -1345,9 +1530,23 @@ export function GlassLayer({
     // scrolls under the glass is read as the page behind still glass is, and one that scrolls
     // elsewhere on the page is nothing to the glass: it draws nothing.
     const onScroll = (e: Event) => {
+      if (!view.visible) return
       const box = e.target instanceof Element ? e.target : null
       if (!box) page.scrolled = true
-      else if (box.contains(host)) page.stale = true
+      else if (box.hasAttribute('data-glass-scroll-host')) {
+        scrollHostBusyUntil = performance.now() + 220
+        if (box.contains(host)) {
+          // Card/pill rides with the scroll container on the GPU compositor — zero repaint needed on scroll!
+          page.scrolled = true
+          return
+        }
+        clearTimeout(scrollSettleTimer)
+        scrollSettleTimer = window.setTimeout(() => {
+          view.repaint = true
+          engine.wake()
+        }, 190)
+        return
+      } else if (box.contains(host)) page.stale = true
       else {
         const a = box.getBoundingClientRect()
         const b = canvas.getBoundingClientRect()
@@ -1360,8 +1559,10 @@ export function GlassLayer({
     engine.add(view)
 
     return () => {
+      removePrewarm(host)
       engine.remove(view)
       clearTimeout(page.timer)
+      clearTimeout(scrollSettleTimer)
       ctx.clearRect(0, 0, canvas.width, canvas.height)
       io.disconnect()
       ro.disconnect()
