@@ -287,22 +287,24 @@ export default function App() {
                   resetKey={resetKey}
                   size="xl"
                   material="clear"
-                  tint={0.76}
+                  tint={0.62}
                   dropletBounce
                   optics={{
                     tintColor: '#C80E36',
-                    rim: 2.35,
-                    rimWidth: 1.25,
-                    reflection: 2.1,
-                    fresnel: 2.3,
-                    inner: 1.9,
-                    caustic: 2.1,
-                    refraction: 1.65,
-                    dispersion: 0.75,
-                    saturation: 1.85,
-                    borderColor: '#FFF5E6',
-                    borderAlpha: 0.52,
-                    borderWidth: 1.15,
+                    rim: 1.35,
+                    rimWidth: 0.62,
+                    reflection: 1.45,
+                    fresnel: 1.1,
+                    inner: 1.0,
+                    caustic: 1.05,
+                    refraction: 1.35,
+                    dispersion: 0.26,
+                    saturation: 1.65,
+                    clearBlur: 0.15,
+                    clearBlurEdge: 1.0,
+                    borderColor: '#FFF8EC',
+                    borderAlpha: 0.72,
+                    borderWidth: 0.95,
                   }}
                   className="bg-[#C80E36]/80 tracking-[0.02em] text-[#FFFFFF] data-[glass-tone=dark]:text-[#FFFFFF] data-[glass-tone=light]:text-[#FFFFFF]"
                   pendingLabel={t.actionPending}
