@@ -728,7 +728,8 @@ function turnBehindWave({ point, keep, under, span, above, work, change, S, from
     if (l <= 0) return 'none'
     const points: string[] = []
     const add = (x: number, y: number) => points.push(`${(x - dx).toFixed(1)}px ${(y - dy).toFixed(1)}px`)
-    for (const [x, y] of [[-0.02, -0.02], [1.02, -0.02], [1.02, 1.02], [-0.02, 1.02], [-0.02, -0.02]]) add(x * W, y * H)
+    // Oversized outer frame ensures the expanding ring never crosses the outer boundary and never inverts evenodd fill (e.g. mobile Chrome lvh > innerHeight).
+    for (const [x, y] of [[-4, -4], [5, -4], [5, 5], [-4, 5], [-4, -4]]) add(x * W, y * H)
     const cs = Math.cos(front.tilt)
     const sn = Math.sin(front.tilt)
     for (let i = 0; i <= 56; i++) {
@@ -758,6 +759,8 @@ function turnBehindWave({ point, keep, under, span, above, work, change, S, from
 
   let transition: ViewTransition | null = null
   let keptFade: Animation | null = null
+  /** Mobile Chrome snapshot containing block (lvh) sits above the layout viewport (dvh) by the browser top bar height. */
+  let vtTopOffset = 0
   /** What carries a view transition name of its own, on either page (`unname`). */
   const unnamed = new Set<Element>()
   const uncut = () => {
@@ -833,6 +836,13 @@ function turnBehindWave({ point, keep, under, span, above, work, change, S, from
           vt.skipTransition()
           void alone(changed)
           return
+        }
+        // On mobile browsers with a visible top bar, ::view-transition-group(root) uses lvh (> innerHeight) anchored above viewport y=0.
+        try {
+          const vtH = parseFloat(getComputedStyle(root, '::view-transition-group(root)').height) || 0
+          vtTopOffset = vtH > H + 1 ? vtH - H : 0
+        } catch {
+          vtTopOffset = 0
         }
         // What the ring came out from under goes once the ring has left it behind (the picture
         // of it, that is: a new page that still has it shows it as it is).
@@ -920,7 +930,7 @@ function turnBehindWave({ point, keep, under, span, above, work, change, S, from
         // Nothing of the old page is left on the screen: the transition ends, and the lean with it.
         if (front.hasCleared) leave()
         else if (w.cut) {
-          w.cut[0].style.clipPath = ahead()
+          w.cut[0].style.clipPath = ahead(0, -vtTopOffset)
           const box = lean?.canvas.getBoundingClientRect()
           w.cut[1].style.clipPath = box ? ahead(box.left, box.top) : ''
         }
@@ -1164,8 +1174,8 @@ export function sweepPage({ at: point, keep, under = keep, span, above, tune, wo
     const points: string[] = []
     const add = (x: number, y: number) => points.push(`${(x - dx).toFixed(1)}px ${(y - dy).toFixed(1)}px`)
     if (ring) {
-      // The screen with a hole in it: its corners, then round the ring.
-      const corners = [[-0.02, -0.02], [1.02, -0.02], [1.02, 1.02], [-0.02, 1.02], [-0.02, -0.02]]
+      // The screen with a hole in it: oversized outer corners so evenodd never inverts, then round the ring.
+      const corners = [[-4, -4], [5, -4], [5, 5], [-4, 5], [-4, -4]]
       for (const [x, y] of corners) add(x * W, y * H)
       for (let i = 0; i <= 48; i++) {
         const turn = (i / 48) * Math.PI * 2
@@ -1357,7 +1367,14 @@ export function sweepPage({ at: point, keep, under = keep, span, above, tune, wo
           }
         }
         const cut = (pseudoElement: string, dx = 0, dy = 0) => void (fade(pseudoElement, dx, dy) || clip(pseudoElement, dx, dy))
-        cut('::view-transition-old(root)')
+        let vtTopOffsetBand = 0
+        try {
+          const vtH = parseFloat(getComputedStyle(root, '::view-transition-group(root)').height) || 0
+          vtTopOffsetBand = vtH > H + 1 ? vtH - H : 0
+        } catch {
+          vtTopOffsetBand = 0
+        }
+        cut('::view-transition-old(root)', 0, -vtTopOffsetBand)
         // The lean is a picture of the old page too, and is cut where the old page is.
         const box = lean?.canvas.getBoundingClientRect()
         if (box) cut('::view-transition-new(sweep-lean)', box.left, box.top)

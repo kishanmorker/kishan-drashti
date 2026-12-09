@@ -169,11 +169,9 @@ export default function App() {
   const [displayLang, setDisplayLang] = useState<LangCode>('gu')
   const [langFading, setLangFading] = useState(false)
   const [muted, setMuted] = useState(false)
-  // 'welcome' -> 'fadeout' (clean fade-out after wave) -> 'first' (clean fade-in of first screen)
-  const [phase, setPhase] = useState<'welcome' | 'fadeout' | 'first'>('welcome')
-  const [firstIn, setFirstIn] = useState(false)
+  // 'welcome' -> 'first' switched synchronously inside GlassActionButton's sweep.change (View Transition + WebGL2 wave)
+  const [phase, setPhase] = useState<'welcome' | 'first'>('welcome')
   const [resetKey, setResetKey] = useState(0)
-  const timersRef = useRef<number[]>([])
   const langTimerRef = useRef<number | null>(null)
 
   const guestName = useMemo(() => {
@@ -207,47 +205,38 @@ export default function App() {
 
   useEffect(() => {
     return () => {
-      timersRef.current.forEach((id) => window.clearTimeout(id))
       if (langTimerRef.current) window.clearTimeout(langTimerRef.current)
     }
   }, [])
 
   const handleOpenAction = useCallback(async () => {
     playSoftBell(muted)
-    await wait(550)
-    const t1 = window.setTimeout(() => {
-      setPhase('fadeout')
-    }, 1050)
-    const t2 = window.setTimeout(() => {
-      setPhase('first')
-      requestAnimationFrame(() => setFirstIn(true))
-    }, 1450)
-    timersRef.current.push(t1, t2)
+    await wait(450)
   }, [muted])
 
+  const handleSweepReveal = useCallback(() => {
+    setPhase('first')
+  }, [])
+
   const handleReplay = useCallback(() => {
-    timersRef.current.forEach((id) => window.clearTimeout(id))
-    timersRef.current = []
-    setFirstIn(false)
     setResetKey((k) => k + 1)
     setPhase('welcome')
   }, [])
 
-  const showWelcome = phase !== 'first'
-  const welcomeFadingOut = phase === 'fadeout'
-  const firstVisible = phase === 'first' && firstIn
+  const showWelcome = phase === 'welcome'
+  const firstVisible = phase === 'first'
 
   return (
-    <div className="relative flex min-h-dvh w-full items-stretch justify-center overflow-hidden bg-[#18070B]">
+    <div className="fixed inset-0 flex w-full items-stretch justify-center overflow-hidden bg-[#18070B]">
       {/* Mobile Invitation Column */}
-      <div className="relative h-dvh w-full max-w-[430px] overflow-hidden bg-[#FAF1E2] shadow-[0_0_80px_rgba(0,0,0,0.65)]">
+      <div className="relative h-full w-full max-w-[430px] overflow-hidden bg-[#FAF1E2] shadow-[0_0_80px_rgba(0,0,0,0.65)]">
         {/* =================================================================
-            FIRST SCREEN AFTER WELCOME: MANGALACHARAN (fades in smoothly)
+            FIRST SCREEN AFTER WELCOME: MANGALACHARAN (revealed directly behind WebGL2 wave)
            ================================================================= */}
         <section
           aria-hidden={!firstVisible}
-          className={`absolute inset-0 transition-opacity duration-700 ease-out ${
-            firstVisible ? 'opacity-100' : 'pointer-events-none opacity-0'
+          className={`absolute inset-0 ${
+            firstVisible ? 'z-20 opacity-100' : 'pointer-events-none z-0 opacity-0'
           }`}
         >
           <img
@@ -265,12 +254,13 @@ export default function App() {
             }}
           />
 
-          {phase === 'first' && (
+          {firstVisible && (
             <div className="absolute inset-x-4 top-[max(14px,env(safe-area-inset-top))] z-30 flex items-center justify-between">
               <GlassButton
                 size="sm"
+                tint={0.58}
                 onClick={handleReplay}
-                className="text-[#541420]"
+                className="text-[#541420] data-[glass-tone=dark]:text-[#FFF9F0] data-[glass-tone=light]:text-[#541420]"
                 iconPosition="start"
                 icon={
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -284,9 +274,10 @@ export default function App() {
 
               <GlassButton
                 size="sm"
+                tint={0.58}
                 aria-label={muted ? 'Unmute audio' : 'Mute audio'}
                 onClick={() => setMuted((m) => !m)}
-                className="!size-10 !px-0 text-[#541420]"
+                className="!size-10 !px-0 text-[#541420] data-[glass-tone=dark]:text-[#FFF9F0] data-[glass-tone=light]:text-[#541420]"
               >
                 {muted ? (
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="size-[18px]">
@@ -304,32 +295,32 @@ export default function App() {
             </div>
           )}
 
-          <div className="relative z-10 flex h-full flex-col items-center justify-between px-8 pt-[clamp(96px,13svh,126px)] pb-[max(26px,calc(env(safe-area-inset-bottom)+18px))] text-center">
+          <div className="relative z-10 flex h-full flex-col items-center justify-between px-7 pt-[clamp(84px,12%,118px)] pb-[max(34px,calc(env(safe-area-inset-bottom)+24px))] text-center">
             <div className="flex flex-col items-center pl-4">
               <p className="font-sans-gu text-[12px] font-semibold tracking-[0.14em] text-[#7A2430]">{t.firstEyebrow}</p>
-              <h2 className="font-rasa mt-1 text-[26px] font-bold text-[#4A0C17]">{t.firstHeading}</h2>
+              <h2 className="font-rasa mt-1 text-[clamp(23px,6.2vw,26px)] font-bold text-[#4A0C17]">{t.firstHeading}</h2>
 
-              <div className="my-3.5 size-[98px] overflow-hidden rounded-full border-2 border-[#EBC97C] bg-white/70 p-1 shadow-[0_12px_26px_rgba(74,10,20,0.22)]">
+              <div className="my-3 size-[clamp(78px,11.5%,96px)] overflow-hidden rounded-full border-2 border-[#EBC97C] bg-white/70 p-1 shadow-[0_12px_26px_rgba(74,10,20,0.22)]">
                 <img src="./assets/optimized/ganesh.webp" alt="" className="h-full w-full rounded-full object-cover" />
               </div>
 
-              <p className="font-rasa text-[16.5px] leading-[1.62] font-semibold text-[#52131E]">
+              <p className="font-rasa text-[clamp(15px,4vw,16.5px)] leading-[1.58] font-semibold text-[#52131E]">
                 {t.shlokaLine1}
                 <br />
                 {t.shlokaLine2}
               </p>
 
-              <div className="my-2.5 flex w-32 items-center justify-center gap-2 text-[#B68438]">
+              <div className="my-2 flex w-32 items-center justify-center gap-2 text-[#B68438]">
                 <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#B68438]/60 to-transparent" />
                 <span className="text-[10px]">✦</span>
                 <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#B68438]/60 to-transparent" />
               </div>
 
-              <p className="font-rasa text-[15.5px] font-semibold text-[#6A1A26]">{t.kuldeviFull}</p>
-              <p className="font-kankotri mt-1 text-[17px] tracking-[0.10em] text-[#4A0C17]">{t.firstDotDate}</p>
+              <p className="font-rasa text-[15px] font-semibold text-[#6A1A26]">{t.kuldeviFull}</p>
+              <p className="font-kankotri mt-1 text-[16.5px] tracking-[0.10em] text-[#4A0C17]">{t.firstDotDate}</p>
             </div>
 
-            {phase === 'first' && (
+            {firstVisible && (
               <GlassButton
                 material="tinted"
                 size="md"
@@ -347,18 +338,16 @@ export default function App() {
         </section>
 
         {/* =================================================================
-            WELCOME / SEAL SCREEN — OPTION 1: SAFFRON & ROSE DAWN LAKE
+            WELCOME / SEAL SCREEN — OPTION A: UDAIPUR SUNSET ARCH & LAKE PALACE
            ================================================================= */}
         {showWelcome && (
           <section
             aria-label="Wedding Invitation Welcome"
-            className={`absolute inset-0 z-20 transition-opacity duration-400 ease-in-out ${
-              welcomeFadingOut ? 'pointer-events-none opacity-0' : 'opacity-100'
-            }`}
+            className="absolute inset-0 z-20"
           >
-            {/* Minimal Saturated Saffron & Rose Dawn Lake Background */}
+            {/* Detailed Saturated Udaipur Sunset Arch & Lake Palace Background */}
             <img
-              src="./assets/welcome_saffron_dawn.webp"
+              src="./assets/welcome_udaipur_lake.webp"
               alt=""
               className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center select-none"
             />
@@ -367,7 +356,7 @@ export default function App() {
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  'linear-gradient(180deg, rgba(24,8,10,0.16) 0%, transparent 30%, transparent 74%, rgba(36,10,16,0.20) 100%)',
+                  'linear-gradient(180deg, rgba(36,12,8,0.12) 0%, transparent 28%, transparent 74%, rgba(36,10,14,0.22) 100%)',
               }}
             />
 
@@ -399,7 +388,7 @@ export default function App() {
             </div>
 
             {/* Editorial Vertical Composition */}
-            <div className="relative z-10 flex h-full flex-col items-center justify-between px-5 pt-[clamp(96px,14svh,122px)] pb-[max(28px,calc(env(safe-area-inset-bottom)+20px))] text-center">
+            <div className="relative z-10 flex h-full flex-col items-center justify-between px-5 pt-[clamp(86px,13%,118px)] pb-[max(34px,calc(env(safe-area-inset-bottom)+24px))] text-center">
               {/* Top Invocation + Ganesh Crystal Lens + Shrikhand Kankotri Couple Heading */}
               <div className="flex w-full flex-col items-center">
                 {guestName && (
@@ -522,7 +511,12 @@ export default function App() {
                   pendingLabel={t.actionPending}
                   successLabel={t.actionSuccess}
                   onAction={handleOpenAction}
-                  sweep={{ from: 'center', colors: ROYAL_WAVE, tune: { gather: 650 } }}
+                  sweep={{
+                    from: 'center',
+                    colors: ROYAL_WAVE,
+                    tune: { gather: 600, hold: 0.85, strike: 1.15 },
+                    change: handleSweepReveal,
+                  }}
                 >
                   <span className={`inline-block ${langTransitionClass}`}>{t.actionIdle}</span>
                 </GlassActionButton>
