@@ -1,7 +1,7 @@
 import { lazy, memo, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassCard } from '@/components/liquid-glass/glass-card'
-import { sampleScrollHostTheme, type GlassOptics } from '@/components/liquid-glass/glass-layer'
+import type { GlassOptics } from '@/components/liquid-glass/glass-layer'
 import { LanguageSelect, type LangCode } from '@/components/LanguageSelect'
 import type { ScrollProgressiveBlurHandle } from '@/components/ScrollProgressiveBlur'
 import {
@@ -119,6 +119,23 @@ const PILL_DARK_OPTICS: GlassOptics = {
   refraction: 1.5,
   dispersion: 0.55,
   saturation: 1.6,
+}
+
+const TOP_BAR_OPTICS: GlassOptics = {
+  rim: 1.85,
+  fresnel: 1.75,
+  reflection: 1.6,
+  caustic: 1.55,
+  refraction: 1.55,
+  dispersion: 0.52,
+  saturation: 1.6,
+  borderColor: '#FFFFFF',
+  borderAlpha: 0.65,
+  borderWidth: 1,
+  dark: {
+    borderColor: '#FFE8BA',
+    borderAlpha: 0.46,
+  },
 }
 
 const SAFFRON_BTN_OPTICS: GlassOptics = {
@@ -649,7 +666,6 @@ export function InvitationPages({
   const contentRef = useRef<HTMLDivElement | null>(null)
   const blurHandleRef = useRef<ScrollProgressiveBlurHandle | null>(null)
   const progressBarRef = useRef<HTMLDivElement | null>(null)
-  const topBarRef = useRef<HTMLDivElement | null>(null)
   const [copiedToast, setCopiedToast] = useState(false)
 
   const t = COPY[displayLang]
@@ -680,35 +696,7 @@ export function InvitationPages({
       { root: scroller, threshold: 0.12 },
     )
     cards.forEach((c) => io.observe(c))
-
-    // Lightweight adaptive light/dark tone for the frosted top bar (< 0.05 ms, zero React re-renders)
-    let lastToneAt = 0
-    let toneSettleTimer = 0
-    const syncTopBarTone = () => {
-      const bar = topBarRef.current
-      if (!bar) return
-      const theme = sampleScrollHostTheme(scroller, 36)
-      if (theme && bar.dataset.topTone !== theme) {
-        bar.dataset.topTone = theme
-      }
-    }
-    const onScrollTone = () => {
-      const now = performance.now()
-      clearTimeout(toneSettleTimer)
-      toneSettleTimer = window.setTimeout(syncTopBarTone, 110)
-      if (now - lastToneAt >= 90) {
-        lastToneAt = now
-        syncTopBarTone()
-      }
-    }
-    syncTopBarTone()
-    scroller.addEventListener('scroll', onScrollTone, { passive: true })
-
-    return () => {
-      io.disconnect()
-      clearTimeout(toneSettleTimer)
-      scroller.removeEventListener('scroll', onScrollTone)
-    }
+    return () => io.disconnect()
   }, [visible])
 
   const handleReadyBlur = useCallback((h: ScrollProgressiveBlurHandle | null) => {
@@ -792,34 +780,39 @@ export function InvitationPages({
         </div>
       )}
 
-      {/* Floating Top Bar — Pure Lightweight Adaptive Frosted Glass on Scrollable Pages (zero WebGL overhead) */}
+      {/* Floating Top Bar — Real WebGL2 LiquidGlass SDK Controls (smoothly morphs to frosted while scrolling, crystal LiquidGlass on stop) */}
       {visible && (
         <div
-          ref={topBarRef}
-          data-top-tone="light"
-          data-glass-skip=""
+          data-glass-pinned-top=""
           className="absolute inset-x-3.5 top-[max(12px,env(safe-area-inset-top))] z-30 flex items-center justify-between gap-2 will-change-transform [transform:translateZ(0)]"
         >
-          <button
-            type="button"
+          <GlassButton
+            size="sm"
+            tint={0.28}
+            optics={TOP_BAR_OPTICS}
             onClick={onReplayWelcome}
-            className="frosted-top-pill inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold outline-none select-none focus-visible:ring-2 focus-visible:ring-[#FFF4DC]/60"
+            className="text-[#4A0D18] data-[glass-tone=dark]:text-[#FFFDF8] data-[glass-tone=light]:text-[#4A0D18]"
+            iconPosition="start"
+            icon={
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+            }
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-[15px] shrink-0">
-              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-              <path d="M3 3v5h5" />
-            </svg>
-            <span>{t.replayWelcome}</span>
-          </button>
+            {t.replayWelcome}
+          </GlassButton>
 
           <div className="flex items-center gap-1.5">
-            <LanguageSelect variant="frosted" value={lang} onValueChange={onLangChange} />
+            <LanguageSelect value={lang} onValueChange={onLangChange} />
 
-            <button
-              type="button"
+            <GlassButton
+              size="md"
+              tint={0.28}
+              optics={TOP_BAR_OPTICS}
               aria-label={muted ? 'Unmute audio' : 'Mute audio'}
               onClick={onToggleMute}
-              className="frosted-top-pill inline-flex size-10 cursor-pointer items-center justify-center rounded-full outline-none select-none focus-visible:ring-2 focus-visible:ring-[#FFF4DC]/60"
+              className="!size-10 !px-0 text-[#4A0D18] data-[glass-tone=dark]:text-[#FFFDF8] data-[glass-tone=light]:text-[#4A0D18]"
             >
               {muted ? (
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="size-[18px]">
@@ -833,7 +826,7 @@ export function InvitationPages({
                   <circle cx="18" cy="16" r="3" />
                 </svg>
               )}
-            </button>
+            </GlassButton>
           </div>
         </div>
       )}

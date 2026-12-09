@@ -23,60 +23,7 @@ const LANGUAGES: LanguageOption[] = [
   { value: 'hi', label: 'हिन्दी' },
 ]
 
-function GlobeIcon() {
-  return (
-    <svg
-      aria-hidden
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.9"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="size-[15px] shrink-0 opacity-85"
-    >
-      <circle cx="12" cy="12" r="9" />
-      <path d="M3.6 9h16.8M3.6 15h16.8M12 3a13.5 13.5 0 0 0 0 18M12 3a13.5 13.5 0 0 1 0 18" />
-    </svg>
-  )
-}
-
-function ChevronIcon() {
-  return (
-    <svg
-      aria-hidden
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="size-3.5 shrink-0 opacity-65"
-    >
-      <path d="m6 9 6 6 6-6" />
-    </svg>
-  )
-}
-
-function CheckIcon() {
-  return (
-    <svg
-      aria-hidden
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.3"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="size-3.5 opacity-80"
-    >
-      <path d="M20 6 9 17l-5-5" />
-    </svg>
-  )
-}
-
-/** Real WebGL2 liquidglass.onemorethink.dev gooey-morph LanguageSelect (used on Welcome screen) */
-function LiquidLanguageSelect({
+export function LanguageSelect({
   value,
   onValueChange,
 }: {
@@ -101,10 +48,33 @@ function LiquidLanguageSelect({
         >
           <GlassPopupAnchor popup={popup} />
           <span className="inline-flex items-center gap-1.5">
-            <GlobeIcon />
+            <svg
+              aria-hidden
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="size-[15px] shrink-0 opacity-85"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M3.6 9h16.8M3.6 15h16.8M12 3a13.5 13.5 0 0 0 0 18M12 3a13.5 13.5 0 0 1 0 18" />
+            </svg>
             <SelectValue />
           </span>
-          <ChevronIcon />
+          <svg
+            aria-hidden
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="size-3.5 shrink-0 opacity-65"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
         </SelectTrigger>
       </div>
 
@@ -124,77 +94,24 @@ function LiquidLanguageSelect({
               className="relative flex h-9 cursor-pointer items-center justify-between rounded-2xl px-3 font-medium outline-none select-none data-[highlighted]:bg-[#541420]/10 data-[selected]:font-semibold"
             >
               <span>{opt.label}</span>
-              {value === opt.value && <CheckIcon />}
+              {value === opt.value && (
+                <svg
+                  aria-hidden
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="size-3.5 opacity-80"
+                >
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+              )}
             </SelectItem>
           ))}
         </SelectList>
       </SelectContent>
     </Select>
   )
-}
-
-/** Pure lightweight Frosted Glass LanguageSelect (used on scrollable invitation pages for locked 60 FPS scroll) */
-function FrostedLanguageSelect({
-  value,
-  onValueChange,
-}: {
-  value: LangCode
-  onValueChange: (lang: LangCode) => void
-}) {
-  return (
-    <Select
-      value={value}
-      onValueChange={(next: unknown) => {
-        if (next === 'gu' || next === 'en' || next === 'hi') onValueChange(next)
-      }}
-    >
-      <div className="flex flex-col">
-        <SelectLabel className="sr-only">Language</SelectLabel>
-        <SelectTrigger
-          aria-label="Select language"
-          className="frosted-top-pill flex h-10 min-w-[122px] cursor-pointer items-center justify-between gap-2 rounded-full px-3.5 text-[13px] font-semibold outline-none select-none focus-visible:ring-2 focus-visible:ring-[#FFF4DC]/60"
-        >
-          <span className="inline-flex items-center gap-1.5">
-            <GlobeIcon />
-            <SelectValue />
-          </span>
-          <ChevronIcon />
-        </SelectTrigger>
-      </div>
-
-      <SelectContent
-        data-glass-skip=""
-        sideOffset={8}
-        className="frosted-top-menu z-50 min-w-[136px] rounded-[22px] p-1.5 text-[13.5px] outline-none"
-      >
-        <SelectList className="max-h-60 overflow-y-auto rounded-[16px] outline-none">
-          {LANGUAGES.map((opt) => (
-            <SelectItem
-              key={opt.value}
-              value={opt.value}
-              className="relative flex h-9 cursor-pointer items-center justify-between rounded-2xl px-3 font-medium transition-colors outline-none select-none data-[highlighted]:bg-[#541420]/10 data-[selected]:font-semibold"
-            >
-              <span>{opt.label}</span>
-              {value === opt.value && <CheckIcon />}
-            </SelectItem>
-          ))}
-        </SelectList>
-      </SelectContent>
-    </Select>
-  )
-}
-
-export function LanguageSelect({
-  value,
-  onValueChange,
-  variant = 'glass',
-}: {
-  value: LangCode
-  onValueChange: (lang: LangCode) => void
-  variant?: 'glass' | 'frosted'
-}) {
-  if (variant === 'frosted') {
-    return <FrostedLanguageSelect value={value} onValueChange={onValueChange} />
-  }
-  return <LiquidLanguageSelect value={value} onValueChange={onValueChange} />
 }

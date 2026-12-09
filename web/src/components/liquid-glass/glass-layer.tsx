@@ -262,6 +262,119 @@ function getGlassBgImages(root: Element): HTMLImageElement[] {
   return list
 }
 
+/** Syncs color-matched satin frosted glass CSS variables on a glass host for smooth scroll frost <-> LiquidGlass morphing. */
+export function syncGlassFrostVars(host: HTMLElement, rgb: Rgb, isDark: boolean) {
+  const r = Math.round(clamp(rgb[0]) * 255)
+  const g = Math.round(clamp(rgb[1]) * 255)
+  const b = Math.round(clamp(rgb[2]) * 255)
+  const lum = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]
+  const sat = Math.max(rgb[0], rgb[1], rgb[2]) - Math.min(rgb[0], rgb[1], rgb[2])
+  let bg: string
+  let border: string
+  if (sat > 0.22) {
+    bg = `linear-gradient(155deg, rgba(${r}, ${g}, ${b}, 0.76) 0%, rgba(${r}, ${g}, ${b}, 0.58) 100%)`
+    border = 'rgba(255, 244, 228, 0.54)'
+  } else if (isDark || lum < 0.35) {
+    bg = 'linear-gradient(155deg, rgba(22, 28, 56, 0.72) 0%, rgba(12, 16, 36, 0.54) 100%)'
+    border = 'rgba(255, 236, 198, 0.44)'
+  } else {
+    bg = 'linear-gradient(155deg, rgba(255, 253, 248, 0.74) 0%, rgba(250, 240, 224, 0.56) 100%)'
+    border = 'rgba(255, 255, 255, 0.84)'
+  }
+  if (host.style.getPropertyValue('--glass-frost-bg') !== bg) host.style.setProperty('--glass-frost-bg', bg)
+  if (host.style.getPropertyValue('--glass-frost-border') !== border) host.style.setProperty('--glass-frost-border', border)
+}
+
+/**
+ * Scroll-frosted lifecycle coordinator for pinned top-bar real WebGL2 LiquidGlass:
+ * - While actively scrolling: ZERO WebGL2 repaints occur; sets `data-scrolling="true"` on `[data-glass-pinned-top]`
+ *   so the 3 top buttons smoothly morph into satin frosted glass while adapting light <-> dark tone cheaply.
+ * - When scrolling stops (~120 ms idle): repaints all 3 top-bar WebGL2 canvases FIRST while hidden at opacity 0,
+ *   then 2 rAFs later clears `data-scrolling` so crystal LiquidGlass smoothly cross-fades back in.
+ */
+type PinnedEntry = { host: HTMLElement; repaint: () => void }
+const pinnedScrollEntries: PinnedEntry[] = []
+let pinnedLastToneAt = 0
+let pinnedSettleTimer = 0
+let pinnedRevealRaf1 = 0
+let pinnedRevealRaf2 = 0
+let scrollFrostedActive = false
+let cachedPinnedBar: HTMLElement | null = null
+
+function getPinnedTopBar(): HTMLElement | null {
+  if (!cachedPinnedBar || !cachedPinnedBar.isConnected) {
+    cachedPinnedBar = document.querySelector<HTMLElement>('[data-glass-pinned-top]')
+  }
+  return cachedPinnedBar
+}
+
+function setScrollFrosted(active: boolean) {
+  if (scrollFrostedActive === active) return
+  scrollFrostedActive = active
+  const bar = getPinnedTopBar()
+  if (!bar) return
+  if (active) bar.dataset.scrolling = 'true'
+  else delete bar.dataset.scrolling
+}
+
+export function registerPinnedScrollGlass(host: HTMLElement, repaint: () => void): () => void {
+  const entry: PinnedEntry = { host, repaint }
+  pinnedScrollEntries.push(entry)
+  return () => {
+    const idx = pinnedScrollEntries.indexOf(entry)
+    if (idx >= 0) pinnedScrollEntries.splice(idx, 1)
+  }
+}
+
+export function notifyPinnedScroll(scrollHost?: Element) {
+  const now = performance.now()
+  scrollHostBusyUntil = now + 220
+
+  clearTimeout(pinnedSettleTimer)
+  if (pinnedRevealRaf1) {
+    cancelAnimationFrame(pinnedRevealRaf1)
+    pinnedRevealRaf1 = 0
+  }
+  if (pinnedRevealRaf2) {
+    cancelAnimationFrame(pinnedRevealRaf2)
+    pinnedRevealRaf2 = 0
+  }
+
+  setScrollFrosted(true)
+
+  if (scrollHost && now - pinnedLastToneAt >= 80) {
+    pinnedLastToneAt = now
+    const first = pinnedScrollEntries[0]?.host
+    if (first) {
+      const r = first.getBoundingClientRect()
+      const theme = sampleScrollHostTheme(scrollHost, r.top + r.height * 0.5)
+      if (theme) {
+        const isDark = theme === 'dark'
+        const tc: Rgb = isDark ? [0.06, 0.08, 0.16] : [1, 1, 1]
+        for (let i = 0; i < pinnedScrollEntries.length; i++) {
+          const h = pinnedScrollEntries[i].host
+          if (h.dataset.glassTone !== theme) h.dataset.glassTone = theme
+          syncGlassFrostVars(h, tc, isDark)
+        }
+      }
+    }
+  }
+
+  pinnedSettleTimer = window.setTimeout(() => {
+    pinnedSettleTimer = 0
+    for (let i = 0; i < pinnedScrollEntries.length; i++) {
+      pinnedScrollEntries[i].repaint()
+    }
+    pinnedRevealRaf1 = requestAnimationFrame(() => {
+      pinnedRevealRaf1 = 0
+      pinnedRevealRaf2 = requestAnimationFrame(() => {
+        pinnedRevealRaf2 = 0
+        setScrollFrosted(false)
+      })
+    })
+  }, 120)
+}
+
 /**
  * Background idle pre-warm queue for scrolling glass cards/buttons.
  * Trickle-paints 1 offscreen glass every ~55 ms ONLY while the scroll host is completely idle,
@@ -1093,6 +1206,21 @@ export function GlassLayer({
           canvas.style.scale = unstretched = undo
         }
         const rect = host.getBoundingClientRect()
+        // Synchronously adapt pinned top-bar glass tone & tint color BEFORE building the lens frame (zero 1-frame tint lag)
+        if (clear && host.closest('[data-glass-pinned-top]')) {
+          const shEl = document.querySelector('[data-glass-scroll-host]')
+          const liveTheme = shEl ? sampleScrollHostTheme(shEl, rect.top + rect.height * 0.5) : undefined
+          if (liveTheme) {
+            const nextDark = liveTheme === 'dark'
+            if (darkGlass !== nextDark || host.dataset.glassTone !== liveTheme) {
+              darkGlass = nextDark
+              host.dataset.glassTone = liveTheme
+              const tc: Rgb = nextDark ? [0.06, 0.08, 0.16] : [1, 1, 1]
+              color = [tc, tc]
+            }
+          }
+          syncGlassFrostVars(host, color[1], darkGlass)
+        }
         const pc = clamp(press.x)
         const unit = sh / DESIGN_HEIGHT
         const bevel = lerp(DESIGN_HEIGHT * 0.42, 62, pc)
@@ -1183,9 +1311,11 @@ export function GlassLayer({
             paint: (around, reach) => {
               const r = host.getBoundingClientRect()
               const box = { left: r.left + (r.width - w) / 2 - padX, top: r.top + (r.height - h) / 2 - padTop, width: w + 2 * padX + spare, height: h + padTop + padBottom }
+              const pinnedTop = !!host.closest('[data-glass-pinned-top]')
               const nestedInGlass = !!host.parentElement?.closest('[data-glass-host]')
-              const root = (backdrop ? host.closest(backdrop) : null) ?? document.body
-              if (!nestedInGlass && backdrop === 'section') {
+              const scrollHost = pinnedTop ? document.querySelector('[data-glass-scroll-host]') : null
+              const root = scrollHost ?? ((backdrop ? host.closest(backdrop) : null) ?? document.body)
+              if (pinnedTop || (!nestedInGlass && backdrop === 'section')) {
                 const region = { left: box.left - reach, top: box.top - reach, right: box.left + box.width + reach, bottom: box.top + box.height + reach }
                 if (drawGlassBgFast(around, root, box, region).painted) return
               }
@@ -1204,9 +1334,11 @@ export function GlassLayer({
                   page.fill = fill
                   back.fillStyle = fill
                   back.fillRect(-padX, -padTop, w + 2 * padX + spare, h + padTop + padBottom)
+                  const pinnedTop = !!host.closest('[data-glass-pinned-top]')
                   const nestedInGlass = !!host.parentElement?.closest('[data-glass-host]')
-                  const root = (backdrop ? host.closest(backdrop) : null) ?? document.body
-                  const useFastBg = !nestedInGlass && backdrop === 'section'
+                  const scrollHost = pinnedTop ? document.querySelector('[data-glass-scroll-host]') : null
+                  const root = scrollHost ?? ((backdrop ? host.closest(backdrop) : null) ?? document.body)
+                  const useFastBg = pinnedTop || (!nestedInGlass && backdrop === 'section')
                   const r = host.getBoundingClientRect()
                   const lx = r.left + (r.width - w) / 2
                   const ly = r.top + (r.height - h) / 2
@@ -1215,6 +1347,23 @@ export function GlassLayer({
                   const now = performance.now()
                   if (!page.ctx) page.ctx = page.canvas.getContext('2d')
                   const region = { left: lx - padX, top: ly - padTop, right: lx + w + padX, bottom: ly + h + padBottom }
+                  if (pinnedTop && scrollHost) {
+                    const res = drawGlassBgFast(back, scrollHost, { left: lx, top: ly }, region)
+                    if (res.painted) {
+                      if (res.theme) {
+                        const nextDark = res.theme === 'dark'
+                        if (darkGlass !== nextDark || host.dataset.glassTone !== res.theme) {
+                          darkGlass = nextDark
+                          host.dataset.glassTone = res.theme
+                          const tc: Rgb = nextDark ? [0.06, 0.08, 0.16] : [1, 1, 1]
+                          color = [tc, tc]
+                        }
+                      }
+                      page.stale = false
+                      page.at = now
+                      return true
+                    }
+                  }
                   // How far the glass has gone over the page since the picture was taken.
                   const dx = lx - page.lx + scrollX - page.sx
                   const dy = ly - page.ly + scrollY - page.sy
@@ -1529,6 +1678,15 @@ export function GlassLayer({
     // read from where the glass now is, would show the page sliding the wrong way). A box that
     // scrolls under the glass is read as the page behind still glass is, and one that scrolls
     // elsewhere on the page is nothing to the glass: it draws nothing.
+    const isPinnedTop = !!host.closest('[data-glass-pinned-top]')
+    const unregisterPinned = isPinnedTop
+      ? registerPinnedScrollGlass(host, () => {
+          if (!view.visible) return
+          page.stale = true
+          view.repaint = true
+          engine.wake()
+        })
+      : null
     const onScroll = (e: Event) => {
       if (!view.visible) return
       const box = e.target instanceof Element ? e.target : null
@@ -1538,6 +1696,10 @@ export function GlassLayer({
         if (box.contains(host)) {
           // Card/pill rides with the scroll container on the GPU compositor — zero repaint needed on scroll!
           page.scrolled = true
+          return
+        }
+        if (isPinnedTop) {
+          notifyPinnedScroll(box)
           return
         }
         clearTimeout(scrollSettleTimer)
@@ -1560,6 +1722,7 @@ export function GlassLayer({
 
     return () => {
       removePrewarm(host)
+      unregisterPinned?.()
       engine.remove(view)
       clearTimeout(page.timer)
       clearTimeout(scrollSettleTimer)

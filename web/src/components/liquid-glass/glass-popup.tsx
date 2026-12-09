@@ -61,7 +61,7 @@ import { Children, createContext, useEffect, useMemo, useRef, type CSSProperties
 
 import { drawAround, drawDom } from './dom-snapshot'
 import { GLOW, GLOW_SMALL, GOOEY, HANDED_ON, MENU, MORPH, MORPH_GLOW, MORPH_GLOW_SMALL, QUICK, SPRINGS, TEMPO_CSS, clamp, getGlassEngine, lerp, mixRgb, rgbCss, smooth, stepSpring, surfaceColorOf, tempoOf, type GlassEngine, type GlassTempo, type GlassLens, type GlassView, type Rgb, type Spring } from './engine'
-import { GlassStyles, whenSettled, type GlassOptics } from './glass-layer'
+import { GlassStyles, drawGlassBgFast, notifyPinnedScroll, registerPinnedScrollGlass, sampleScrollHostTheme, syncGlassFrostVars, whenSettled, type GlassOptics } from './glass-layer'
 
 const DESIGN_HEIGHT = 120
 /** The control is GlassButton's glass: its tint, no frost, its light and shadow. */
@@ -835,6 +835,17 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
   const lensFor = (box: Box, s: NonNullable<ReturnType<typeof shape>>, page: Page, repaint: () => void, card = 0): Omit<GlassLens, 'left' | 'top'> => {
     // A swollen control's bevel and shadow swell with it, on both canvases alike.
     const unit = (s.a.height * s.sc) / DESIGN_HEIGHT
+    const pinnedTop = !!host?.closest('[data-glass-pinned-top]')
+    const scrollHost = pinnedTop ? document.querySelector('[data-glass-scroll-host]') : null
+    if (pinnedTop && scrollHost && host && card === 0) {
+      const liveTheme = sampleScrollHostTheme(scrollHost, s.body.cy)
+      if (liveTheme) {
+        lightTone = liveTheme === 'light'
+        if (host.dataset.glassTone !== liveTheme) host.dataset.glassTone = liveTheme
+        tint = lightTone ? [1, 1, 1] : [0.06, 0.08, 0.16]
+      }
+      syncGlassFrostVars(host, tint, !lightTone)
+    }
     return {
       width: box.W,
       height: box.H,
@@ -875,6 +886,13 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
           const now = performance.now()
           if (!page.ctx) page.ctx = page.canvas.getContext('2d')
           const region = { left: box.L, top: box.T, right: box.L + box.W, bottom: box.T + box.H }
+          if (pinnedTop && scrollHost && card === 0) {
+            if (drawGlassBgFast(back, scrollHost, { left: box.L, top: box.T }, region).painted) {
+              page.stale = false
+              page.at = now
+              return true
+            }
+          }
           // Scrolling with the page, the glass keeps the same page behind it (as in GlassLayer): the
           // picture it has is still right. Not when something in it moves by itself, or is pinned to
           // the viewport (a sticky header) and touches the glass, now or when it was painted.
@@ -965,6 +983,13 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
   const mirrorOf = (box: Box, height: number): NonNullable<GlassLens['reflection']> => ({
     height,
     paint: (around, reach) => {
+      if (host?.closest('[data-glass-pinned-top]')) {
+        const scrollHost = document.querySelector('[data-glass-scroll-host]')
+        if (scrollHost) {
+          const region = { left: box.L - reach, top: box.T - reach, right: box.L + box.W + reach, bottom: box.T + box.H + reach }
+          if (drawGlassBgFast(around, scrollHost, { left: box.L, top: box.T }, region).painted) return
+        }
+      }
       drawAround(around, document.body, { left: box.L, top: box.T, width: box.W, height: box.H }, reach, {
         skip: (el) => el === host || el === content || el.hasAttribute('data-glass-skip'),
         onStale: dirty,
@@ -1419,12 +1444,25 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     ro.observe(el)
     // A scroll changes what lies behind, never the glass: colours and sizes are not read again.
     // (When it is the page that scrolls, the glass and what is behind it go by together.)
+    const isPinnedTop = !!el.closest('[data-glass-pinned-top]')
+    const unregisterPinned = isPinnedTop
+      ? registerPinnedScrollGlass(el, () => {
+          if (!view.visible) return
+          for (const p of pages) if (p) p.stale = true
+          if (triggerView) triggerView.repaint = true
+          e.wake()
+        })
+      : null
     const onScroll = (ev: Event) => {
       if (!view.visible) return
       const boxEl = ev.target instanceof Element ? ev.target : null
       if (!boxEl) {
         for (const p of [...pages, panelPage]) if (p) p.scrolled = true
       } else if (boxEl.hasAttribute('data-glass-scroll-host')) {
+        if (isPinnedTop) {
+          notifyPinnedScroll(boxEl)
+          return
+        }
         return
       }
       if (triggerView) triggerView.repaint = true
@@ -1434,6 +1472,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     addEventListener('scroll', onScroll, { passive: true, capture: true })
     e.add(view)
     return () => {
+      unregisterPinned?.()
       removeEventListener('keydown', onKey, { capture: true })
       removeEventListener('pointerdown', onPointer, { capture: true })
       el.removeEventListener('pointerdown', onGate, { capture: true })
