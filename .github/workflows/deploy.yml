@@ -26,6 +26,11 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - working-directory: web
         run: npm ci && npm run build
+      # The Dec 2026 redesign: five complete invitation sites plus their chooser, served at /mockups/ next to the
+      # original app (the original stays at the root). Both builds use relative paths, so they merge into one folder.
+      - name: Build the redesign sites into /mockups/
+        working-directory: web
+        run: npx vite build --config vite.mockups.config.ts && cp -R dist-mockups/. dist/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web/dist

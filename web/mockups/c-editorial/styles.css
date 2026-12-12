@@ -1,0 +1,1973 @@
+@import "tailwindcss";
+
+/* C · Editorial, "Patrika": the kankotri as a luxury bridal magazine. Cool porcelain paper, indigo-black (gali) ink
+   and exactly one accent, kumkum. Two families: Anek sets, Noto Serif speaks. */
+@theme {
+  --color-porcelain: #f2f4f3;
+  --color-shade: #e4e8e6;
+  --color-moon: #dfe5ee;
+  --color-ink: #1b1f36;
+  --color-slate: #545b6c;
+  --color-night-slate: #adb0b7;
+  --color-kumkum: #c80e36;
+  --color-kumkum-lit: #f2667a;
+  --font-anek: "Anek Gujarati", "Anek Devanagari", system-ui, sans-serif;
+  --font-serif: "Noto Serif Gujarati", "Noto Serif Devanagari", "Noto Serif", Georgia, serif;
+}
+
+/* ── base (in the base layer, so the kept OpenButton's own utilities always win) ─────────────────────────────── */
+@layer base {
+  html {
+    background: var(--color-porcelain);
+    color: var(--color-ink);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html.locked,
+  html.locked body {
+    overflow: hidden;
+  }
+  @media (pointer: coarse) {
+    html.snap {
+      scroll-snap-type: y proximity;
+    }
+  }
+  body {
+    margin: 0;
+    font-family: var(--font-anek);
+    font-size: 17px;
+    font-weight: 480;
+    line-height: 1.45;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+  }
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-kumkum);
+    outline-offset: 2px;
+  }
+  .on-ink :focus-visible,
+  [data-paper="ink"] :focus-visible {
+    outline-color: var(--color-kumkum-lit);
+  }
+}
+.sr {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+[data-paper="porcelain"] {
+  background-color: var(--color-porcelain);
+}
+[data-paper="moon"] {
+  background-color: var(--color-moon);
+}
+[data-paper="ink"] {
+  background-color: var(--color-ink);
+}
+
+/* ── type: three body sizes (21, 17, 15), display from the fit engine or this scale ───────────────────────────── */
+.xl {
+  font-family: var(--font-anek);
+  font-weight: 760;
+  font-stretch: calc(var(--rest-wd, 100) * 1%);
+  line-height: 1.04;
+  margin: 0;
+}
+.xl .ln {
+  display: block;
+  white-space: nowrap;
+  padding-top: 0.2em;
+}
+.xl .ln:last-child {
+  padding-bottom: 0.14em;
+}
+:lang(en) .xl,
+:lang(en) .dm {
+  letter-spacing: -0.012em;
+}
+:lang(en) .xl .ln {
+  padding-top: 0.06em;
+}
+.dm {
+  font-family: var(--font-anek);
+  font-size: 42px;
+  font-weight: 680;
+  font-stretch: 112%;
+  line-height: 1.12;
+  margin: 0;
+}
+.ds {
+  font-family: var(--font-anek);
+  font-size: 30px;
+  font-weight: 380;
+  line-height: 1.3;
+  margin: 0;
+}
+.narrow .dm {
+  font-size: 36px;
+}
+.narrow .ds {
+  font-size: 26px;
+}
+.b21 {
+  font-family: var(--font-serif);
+  font-size: 21px;
+  font-weight: 450;
+  line-height: 1.6;
+  margin: 0;
+}
+.b17 {
+  font-size: 17px;
+  font-weight: 480;
+  line-height: 1.45;
+  margin: 0;
+}
+.b17s {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.55;
+  margin: 0;
+}
+.s15 {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.45;
+  margin: 0;
+}
+.w6 {
+  font-weight: 600;
+}
+.w5 {
+  font-weight: 500;
+}
+.slate {
+  color: var(--color-slate);
+}
+.kum {
+  color: var(--color-kumkum);
+}
+.on-ink {
+  color: var(--color-porcelain);
+}
+.on-ink .slate {
+  color: var(--color-night-slate);
+}
+.on-ink .kum {
+  color: var(--color-kumkum-lit);
+}
+.center {
+  text-align: center;
+}
+.cells {
+  display: inline-block;
+  white-space: nowrap;
+  text-align: center;
+}
+
+/* ── the pinned stage ─────────────────────────────────────────────────────────────────────────────────────────── */
+.story {
+  position: relative;
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100lvh;
+  overflow: hidden;
+  contain: layout paint;
+  isolation: isolate;
+}
+.paper {
+  position: absolute;
+  inset: 0;
+}
+.panel {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  will-change: transform;
+}
+.panel-in {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+.sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.sky-dots {
+  position: absolute;
+  background-repeat: repeat;
+  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+}
+.frame {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--off);
+  width: var(--W);
+}
+.zone {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+  /* a title breathing (font axes) relayouts only its own zone */
+  contain: layout style;
+}
+.zone > * {
+  pointer-events: auto;
+}
+.band {
+  left: var(--m);
+  top: var(--band-top);
+  width: var(--M);
+  height: var(--band-h);
+}
+.col {
+  left: var(--col-left);
+  top: var(--col-top);
+  width: var(--col-w);
+  height: var(--col-h);
+}
+.blk {
+  margin: 0;
+}
+/* Until the engine's first render every stage block is masked, except the cover's (the reveal's first screen). */
+.stage .blk {
+  clip-path: inset(50%);
+}
+.stage .cover-zone .blk {
+  clip-path: none;
+}
+
+/* couple */
+.cwin,
+.ccounter {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.cwin {
+  overflow: hidden;
+  z-index: 1;
+}
+.centry {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+}
+.pose {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1220px;
+  height: 1514px;
+  transform-origin: 0 0;
+}
+.pose img,
+.pose .wipe {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1220px;
+  height: 1514px;
+  max-width: none;
+}
+.prisms {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+.face {
+  position: absolute;
+  top: 0;
+  height: 1514px;
+  background-size: 1220px 1514px;
+  background-repeat: no-repeat;
+}
+.lock {
+  position: absolute;
+  background-size: 1220px 1514px;
+  background-repeat: no-repeat;
+}
+.kline.short {
+  height: 0;
+  z-index: 8;
+}
+.anchors i {
+  position: absolute;
+  border: 3px solid #00c2ff;
+  pointer-events: none;
+}
+
+/* the kanku line(s), the knot and the chandlo */
+/* Wow pass: the kanku line is the painted edge of a heavy card (the way fine stationery has painted edges). On paper
+   it is a crisp kumkum edge with no glow, a fine highlight where the top sheet's edge catches the light, and, for the
+   cover sheets that lie over everything, a soft cast shadow on the page beneath. The lit line of the Lagna night keeps
+   its glow. Text and turn swaps cast their shadow on the paper instead (.edge), under the text and the couple. */
+.kline {
+  position: absolute;
+  z-index: 6;
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: 100%;
+  background: var(--color-kumkum);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.kline::before,
+.kline::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+.kline::before {
+  width: 1px;
+  right: 100%;
+  background: rgb(255 255 255 / 0.8);
+}
+.kline[data-side="r"]::before {
+  right: auto;
+  left: 100%;
+}
+.kline[data-lit="1"] {
+  background: var(--color-kumkum-lit);
+  box-shadow: 0 0 6px 1px rgb(242 102 122 / 0.35);
+}
+.kline[data-lit="1"]::before {
+  background: rgb(242 244 243 / 0.2);
+}
+.kline[data-cast="l"]::after,
+.kline[data-cast="r"]::after {
+  width: 48px;
+}
+.kline[data-cast="l"]::after {
+  right: 100%;
+  background: linear-gradient(270deg, rgb(27 31 54 / 0.2) 0, rgb(27 31 54 / 0.09) 7px, rgb(27 31 54 / 0.035) 22px, rgb(27 31 54 / 0) 48px);
+}
+.kline[data-cast="r"]::after {
+  left: 100%;
+  background: linear-gradient(90deg, rgb(27 31 54 / 0.2) 0, rgb(27 31 54 / 0.09) 7px, rgb(27 31 54 / 0.035) 22px, rgb(27 31 54 / 0) 48px);
+}
+/* The sheet's edge on the paper: 12 px of highlight on the sheet, then 56 px of shadow on the page it slides over. */
+.edge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 68px;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0) 0, rgb(255 255 255 / 0.55) 12px, rgb(27 31 54 / 0.15) 12px, rgb(27 31 54 / 0.075) 19px, rgb(27 31 54 / 0.03) 34px, rgb(27 31 54 / 0) 68px);
+}
+.edge.r {
+  background: linear-gradient(270deg, rgb(255 255 255 / 0) 0, rgb(255 255 255 / 0.55) 12px, rgb(27 31 54 / 0.15) 12px, rgb(27 31 54 / 0.075) 19px, rgb(27 31 54 / 0.03) 34px, rgb(27 31 54 / 0) 68px);
+}
+.edge[data-in="ink"] {
+  background: linear-gradient(90deg, rgb(242 244 243 / 0) 0, rgb(242 244 243 / 0.1) 12px, rgb(27 31 54 / 0.15) 12px, rgb(27 31 54 / 0.075) 19px, rgb(27 31 54 / 0.03) 34px, rgb(27 31 54 / 0) 68px);
+}
+.edge.r[data-in="ink"] {
+  background: linear-gradient(270deg, rgb(242 244 243 / 0) 0, rgb(242 244 243 / 0.1) 12px, rgb(27 31 54 / 0.15) 12px, rgb(27 31 54 / 0.075) 19px, rgb(27 31 54 / 0.03) 34px, rgb(27 31 54 / 0) 68px);
+}
+.knot {
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  top: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-kumkum-lit);
+  box-shadow: 0 0 14px 4px rgb(242 102 122 / 0.55);
+  opacity: 0;
+  pointer-events: none;
+}
+.dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-kumkum);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* ── spreads ──────────────────────────────────────────────────────────────────────────────────────────────────── */
+.cover-zone {
+  left: var(--m);
+  top: 72px;
+  width: var(--M);
+  height: calc(var(--hero-safa) - 81px);
+}
+.names {
+  margin-top: auto;
+}
+.names .ln {
+  display: flex;
+  align-items: baseline;
+  white-space: nowrap;
+  padding-top: 0.2em;
+}
+.names .r {
+  justify-content: space-between;
+}
+.sang {
+  font-size: 21px;
+  font-weight: 500;
+  font-stretch: 100%;
+  letter-spacing: 0;
+}
+.mangala {
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  padding-top: 8px;
+}
+.dot-slot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  margin-bottom: 4px;
+}
+.shloka {
+  line-height: 1.75;
+}
+.shloka span {
+  display: block;
+}
+/* the 'meet' page: મળો વર-કન્યાને beside the couple */
+.meet {
+  justify-content: flex-start;
+}
+.meet-col {
+  justify-content: flex-start;
+}
+.meet-col .b21 {
+  max-width: 11em;
+}
+
+/* ── the magazine covers (the intros) ─────────────────────────────────────────────────────────────────────────── */
+.mag {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(-1 * var(--off));
+  right: calc(-1 * var(--off));
+  z-index: 5;
+  background: var(--mag-paper, var(--color-porcelain));
+  transform: translateX(110%);
+  contain: layout paint;
+  overflow: hidden;
+}
+.mag-in {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--off);
+  width: var(--W);
+}
+.mag-kick {
+  position: absolute;
+  left: var(--m);
+  right: var(--m);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+  white-space: nowrap;
+  z-index: 1;
+}
+.mag-name {
+  position: absolute;
+  left: var(--m);
+  right: var(--m);
+  z-index: 1;
+}
+.mag-name .ln {
+  white-space: nowrap;
+}
+.mag-name.r {
+  text-align: right;
+}
+.mag-name .pre {
+  font-size: 0.17em;
+  font-weight: 650;
+  font-stretch: 100%;
+  letter-spacing: 0;
+  margin-right: 0.14em;
+}
+.mag-frame {
+  position: absolute;
+  bottom: -2px;
+  background: var(--color-ink);
+  z-index: 2;
+}
+.mag-fig {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+}
+.mag-fig img {
+  display: block;
+  max-width: none;
+}
+.mag-col {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.mag-col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.mag-col .lbl {
+  margin-bottom: 2px;
+}
+.mag-prof {
+  font-family: var(--font-anek);
+  font-size: 34px;
+  font-weight: 720;
+  font-stretch: 92%;
+  line-height: 1.1;
+  margin: 0;
+  padding-top: 0.12em;
+}
+.narrow .mag-prof {
+  font-size: 28px;
+}
+.mag-hob li {
+  line-height: 1.35;
+  margin-bottom: 3px;
+}
+.mag-quote {
+  margin-top: auto;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 450;
+  line-height: 1.5;
+  position: relative;
+  padding-top: 26px;
+}
+.mag-quote .q {
+  position: absolute;
+  left: -2px;
+  top: -12px;
+  font-family: var(--font-serif);
+  font-size: 58px;
+  line-height: 1;
+  color: var(--color-kumkum);
+}
+.mag[data-tight="1"] .mag-col {
+  gap: 12px;
+}
+.mag[data-tight="1"] .mag-prof {
+  font-size: 26px;
+}
+.mag[data-tight="1"] .mag-hob ul {
+  font-size: 15px;
+}
+.mag[data-tight="1"] .mag-hob li {
+  margin-bottom: 1px;
+}
+.mag[data-tight="1"] .mag-quote {
+  font-size: 15px;
+  padding-top: 20px;
+}
+.mag[data-tight="1"] .mag-quote .q {
+  font-size: 46px;
+  top: -10px;
+}
+.mag[data-tight="1"] .mag-traits {
+  padding: 12px 12px 14px;
+}
+.mag[data-tight="1"] .mag-traits li {
+  margin-top: 6px;
+}
+.mag-traits {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  background: var(--mag-box, var(--color-shade));
+  border-radius: 14px;
+  padding: 14px 14px 16px;
+}
+.mag[data-mag="bride"] {
+  --mag-box: var(--color-porcelain);
+}
+/* Remove one accessory (frontend-design): the traits read as small pull quotes, set apart by space alone. */
+.mag-traits li {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  line-height: 1.42;
+  margin-top: 9px;
+}
+.fam {
+  justify-content: flex-start;
+}
+.fam-who {
+  font-family: var(--font-anek);
+  font-size: 30px;
+  font-weight: 700;
+  font-stretch: 100%;
+  line-height: 1.25;
+  margin: 6px 0 0;
+}
+.narrow .fam-who {
+  font-size: 26px;
+}
+.fam-who .pre {
+  font-size: 0.6em;
+  font-weight: 600;
+}
+.fam-par {
+  margin: 10px 0 0;
+  display: flex;
+  flex-direction: column;
+}
+.fam-par .v {
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.35;
+  max-width: 22em;
+}
+.narrow .fam-par .v {
+  font-size: 19px;
+}
+.fam-col {
+  gap: 22px;
+}
+.fam-lin {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.fam-lin .v {
+  font-size: 17px;
+  font-weight: 560;
+  line-height: 1.42;
+}
+.fam-place {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 14px;
+  margin: 0;
+}
+.fam-place dd {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.lbl {
+  display: block;
+}
+.count-band {
+  gap: 10px;
+}
+.count-band .ds {
+  margin-top: 6px;
+}
+.count-band .ds b {
+  font-weight: 660;
+}
+.col-stack {
+  gap: 12px;
+}
+.col-stack .grp {
+  display: flex;
+  flex-direction: column;
+}
+.cer-band .sub {
+  margin-top: 6px;
+}
+.cer-band .human {
+  margin-top: 8px;
+}
+.times {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  column-gap: 28px;
+  row-gap: 2px;
+  margin-top: 14px;
+}
+.times div {
+  display: flex;
+  flex-direction: column;
+}
+.times dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.times dd {
+  margin: 0;
+}
+.times .mark {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-kumkum-lit);
+  flex: none;
+}
+.pills {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: auto;
+}
+.pills-row {
+  position: absolute;
+  left: var(--m);
+  width: var(--M);
+  top: calc(var(--H) - 60px);
+  flex-direction: row;
+  gap: 8px;
+}
+.pills-row {
+  z-index: 3;
+}
+.pills-row .pill {
+  flex: 1 1 auto;
+  justify-content: center;
+  padding: 0 14px;
+  background: var(--color-porcelain);
+}
+.pills-row.on-ink .pill {
+  background: var(--color-ink);
+}
+.hosts {
+  gap: 14px;
+}
+.hosts .role {
+  margin-bottom: 2px;
+}
+.hosts ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.tahuko {
+  gap: 14px;
+  padding-top: 12px;
+}
+.tahuko .q {
+  font-weight: 560;
+  text-indent: -0.42em;
+}
+.close-zone {
+  left: var(--m);
+  top: var(--band-top);
+  width: var(--M);
+  height: calc(var(--hero-safa) - 16px - var(--band-top));
+  gap: 14px;
+}
+.close-zone .b21 {
+  text-align: center;
+  max-width: 30ch;
+  align-self: center;
+}
+
+/* gallery */
+.gal-title {
+  left: var(--m);
+  top: 76px;
+}
+.narrow .gal-title {
+  top: 72px;
+}
+.strip-wrap {
+  position: absolute;
+  left: 0;
+  width: var(--W);
+}
+.strip {
+  position: absolute;
+  left: 0;
+  width: var(--W);
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--m);
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+  scrollbar-width: none;
+  padding-inline: var(--m);
+  box-sizing: border-box;
+}
+.strip::-webkit-scrollbar {
+  display: none;
+}
+.strip::after {
+  /* room for the last photo to snap to the margin too */
+  content: "";
+  flex: 0 0 max(1px, calc(var(--W) - 2 * var(--m) - var(--slideW) - 12px));
+}
+.slide {
+  flex: 0 0 auto;
+  margin: 0;
+  scroll-snap-align: start;
+  display: flex;
+  align-items: flex-end;
+}
+.gal-photo {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  padding: 0;
+  cursor: zoom-in;
+}
+.gal-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.09);
+  opacity: 0;
+  transition: opacity 0.24s linear;
+}
+.gal-photo img[data-in] {
+  opacity: 1;
+}
+.gal-photo:active {
+  transform: scale(0.985);
+}
+/* Keyboard focus on the strip rings the photo the arrows will move, not the full-bleed strip. */
+.strip:focus-visible {
+  outline: none;
+}
+.strip:focus-visible .slide[data-current] > .gal-photo,
+.gal-photo:focus-visible {
+  outline: 3px solid var(--color-kumkum);
+  outline-offset: -3px;
+}
+.gal-ctl {
+  position: absolute;
+  left: var(--m);
+  width: var(--M);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.folio {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 8px 0 0;
+  text-align: left;
+  border-radius: 12px;
+}
+/* the folio opens the contact sheet: its glyph (the roll as six frames) says so */
+.cs-glyph {
+  align-self: center;
+  margin: 10px 0 0 4px;
+  color: var(--color-slate);
+  flex: none;
+}
+.folio .fn {
+  font-family: var(--font-anek);
+  font-size: 52px;
+  font-weight: 760;
+  font-stretch: 88%;
+  line-height: 1;
+  padding-top: 0.12em;
+}
+.folio .of {
+  font-size: 17px;
+  font-weight: 600;
+}
+.gal-btns {
+  display: flex;
+  gap: 12px;
+  padding-top: 10px;
+}
+.round {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  display: inline-grid;
+  place-items: center;
+}
+.round:active {
+  background: rgb(27 31 54 / 0.08);
+}
+.round[aria-disabled="true"] {
+  opacity: 0.4;
+}
+.gal-line {
+  position: absolute;
+  left: 0;
+  top: 66px;
+  width: 100%;
+  height: 2px;
+  background: var(--color-kumkum);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+
+.gal-cap {
+  position: absolute;
+  left: 0;
+  top: 80px;
+  width: 100%;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--color-slate);
+  max-width: 34ch;
+}
+
+/* the full-screen viewer (a portal on gali ink) */
+html.viewing,
+html.viewing body,
+html.sheeting,
+html.sheeting body {
+  overflow: hidden;
+}
+/* the contact sheet (wow pass): every photo on one page of porcelain, uncropped, rows justified to the measure, each
+   with its frame number; a kumkum line under the current frame, as a photo editor marks it */
+.csheet {
+  position: fixed;
+  inset: 0;
+  z-index: 68;
+  background: var(--color-porcelain);
+  color: var(--color-ink);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.cs-in {
+  max-width: 100%;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 8px) var(--m) 28px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+.cs-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  margin-bottom: 14px;
+}
+.cs-title {
+  font-family: var(--font-anek);
+  font-size: 21px;
+  font-weight: 680;
+  font-stretch: 100%;
+  line-height: 1.3;
+  margin: 0;
+}
+.cs-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  /* the roll sits in the middle of the page below the title (a composed sheet, not a list that stops short) */
+  margin: auto 0;
+  padding-bottom: 40px;
+}
+.cs-row {
+  display: flex;
+}
+.cs-cell {
+  flex: none;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+.cs-frame {
+  position: relative;
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  cursor: zoom-in;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cs-frame:active {
+  transform: scale(0.97);
+}
+.cs-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cs-n {
+  position: relative;
+  padding-top: 11px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-slate);
+}
+.cs-cell[data-current] .cs-n {
+  color: var(--color-ink);
+}
+.cs-cell[data-current] .cs-n::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 3px;
+  height: 2px;
+  background: var(--color-kumkum);
+}
+.viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  color: var(--color-porcelain);
+  display: flex;
+  flex-direction: column;
+}
+.v-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-ink);
+}
+.viewer > :not(.v-bg) {
+  position: relative;
+}
+.viewer :focus-visible {
+  outline-color: var(--color-kumkum-lit);
+}
+.v-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+  padding: calc(env(safe-area-inset-top) + 8px) 12px 0 20px;
+  box-sizing: border-box;
+  flex: none;
+}
+.v-folio {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--color-night-slate);
+}
+.v-folio b {
+  color: var(--color-porcelain);
+  font-weight: 760;
+}
+.v-close {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 22px;
+  border: 1.5px solid currentColor;
+  font-size: 15px;
+  font-weight: 620;
+}
+.v-track {
+  flex: 1;
+  touch-action: pan-x;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.v-track::-webkit-scrollbar {
+  display: none;
+}
+.v-slide {
+  flex: 0 0 100%;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+.v-img {
+  display: block;
+  max-width: none;
+}
+.v-bottom {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 12px calc(env(safe-area-inset-bottom) + 18px) 20px;
+  min-height: 100px;
+  box-sizing: border-box;
+}
+.v-cap {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.5;
+  max-width: 30ch;
+}
+.v-nav {
+  display: flex;
+  gap: 10px;
+  flex: none;
+}
+.v-nav .round:active {
+  background: rgb(242 244 243 / 0.16);
+}
+
+/* ── controls ─────────────────────────────────────────────────────────────────────────────────────────────────── */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1.5px solid currentColor;
+  font-family: var(--font-anek);
+  font-size: 15px;
+  font-weight: 620;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background-color 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  box-sizing: border-box;
+}
+.pill:active {
+  background: rgb(27 31 54 / 0.08);
+}
+.pill.solid:active {
+  background: #d3d9d6;
+}
+.on-ink .pill:active {
+  background: rgb(242 244 243 / 0.18);
+}
+/* Press states: every control of C answers a touch (160 ms, tap ease). Only C's own classes: never the kept button. */
+.press,
+.chip,
+.seg button,
+.wseg button,
+.sheet-close,
+.row,
+.round,
+.switch,
+.gal-photo {
+  transition:
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.12s linear,
+    opacity 0.16s linear;
+}
+.press:active,
+.chip:active,
+.seg button:active,
+.wseg button:active,
+.sheet-close:active,
+.row:active,
+.round:active,
+.switch:active {
+  transform: scale(0.96);
+}
+.prog-title:active,
+.lnk:active {
+  transform: scale(0.98);
+  transform-origin: 0 50%;
+}
+.fill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  border-radius: 999px;
+  background: var(--color-kumkum);
+  color: var(--color-porcelain);
+  font-size: 17px;
+  font-weight: 620;
+  transition: filter 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fill:active {
+  filter: brightness(0.92);
+}
+
+/* bar */
+.bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  padding-top: env(safe-area-inset-top);
+  pointer-events: none;
+}
+.bar-in {
+  max-width: 480px;
+  margin: 0 auto;
+  height: 60px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 8px 12px 0;
+  box-sizing: border-box;
+  gap: 8px;
+}
+.chip {
+  pointer-events: auto;
+  height: 44px;
+  border-radius: 22px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 620;
+  color: var(--color-ink);
+}
+/* The bar has no surface of its own on the stage (only paper is ever under it): each control takes the ink of the
+   paper under its own centre (engine.paper), so a turn never shows a chip-shaped patch of the old paper. Over the
+   back matter (and the linear magazine) it becomes a solid band of the paper under it. */
+.bar [data-flip] {
+  color: var(--color-ink);
+  transition: color 0.12s linear;
+}
+.bar [data-flip][data-p="ink"] {
+  color: var(--color-porcelain);
+}
+.bar [data-p="ink"]:focus-visible {
+  outline-color: var(--color-kumkum-lit);
+}
+.bar[data-band="1"] {
+  background: var(--color-porcelain);
+}
+.bar[data-band="1"][data-bp="moon"] {
+  background: var(--color-moon);
+}
+.bar[data-band="1"][data-bp="ink"] {
+  background: var(--color-ink);
+}
+.picker-chip {
+  padding: 0 14px 0 14px;
+  gap: 9px;
+  min-width: 44px;
+}
+.chip-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-kumkum);
+  flex: none;
+}
+.bar [data-p="ink"] .chip-dot {
+  background: var(--color-kumkum-lit);
+}
+.right {
+  display: flex;
+  gap: 6px;
+}
+.seg {
+  display: inline-flex;
+  padding: 0 2px;
+}
+.seg button {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  font-weight: 620;
+  border-radius: 22px;
+}
+.seg .lmark {
+  position: absolute;
+  left: 13px;
+  right: 13px;
+  bottom: 8px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--color-kumkum);
+}
+.bar .seg button[data-p="ink"] .lmark {
+  background: var(--color-kumkum-lit);
+}
+.mute {
+  width: 44px;
+  justify-content: center;
+}
+
+/* picker sheet */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgb(27 31 54 / 0.24);
+}
+.sheet {
+  position: fixed;
+  z-index: 51;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  width: min(100%, 480px);
+  background: var(--color-shade);
+  border-radius: 0 0 20px 20px;
+  padding: calc(env(safe-area-inset-top) + 8px) 12px 14px;
+  box-sizing: border-box;
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding-left: 8px;
+  margin-bottom: 4px;
+}
+.sheet-close {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 22px;
+  font-size: 15px;
+  font-weight: 620;
+}
+.sheet ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 56px;
+  padding: 6px 8px;
+  border-radius: 14px;
+  text-align: left;
+  box-sizing: border-box;
+  transition: background-color 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.row:active {
+  background: rgb(27 31 54 / 0.06);
+}
+.swatch {
+  width: 20px;
+  height: 40px;
+  flex: none;
+  background-repeat: no-repeat;
+}
+.row .t {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+.row .here {
+  margin-left: auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-kumkum);
+}
+
+/* page sweep */
+.sweep {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  /* far enough off the page that its edge shadow never shows at rest */
+  transform: translateX(-112%);
+}
+.sweep::before,
+.sweep::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--color-kumkum);
+}
+/* the sweep is a sheet too: its edges cast a soft shadow on the page it slides over */
+.sweep {
+  box-shadow:
+    16px 0 32px -14px rgb(27 31 54 / 0.28),
+    -16px 0 32px -14px rgb(27 31 54 / 0.28);
+}
+.sweep::before {
+  right: 0;
+}
+.sweep::after {
+  left: 0;
+}
+.sweep[data-paper="ink"]::before,
+.sweep[data-paper="ink"]::after {
+  background: var(--color-kumkum-lit);
+}
+
+/* toast */
+.toast {
+  position: fixed;
+  z-index: 60;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  translate: -50% 0;
+  background: var(--color-shade);
+  color: var(--color-ink);
+  padding: 12px 18px;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 500;
+  opacity: 0;
+  transition: opacity 0.16s linear;
+  pointer-events: none;
+  max-width: calc(100% - 40px);
+}
+.toast[data-on="1"] {
+  opacity: 1;
+}
+
+/* ── back matter in flow ──────────────────────────────────────────────────────────────────────────────────────── */
+/* A sheet of porcelain that rises over the pinned closing poster with the kanku line on its top edge (the story is
+   100lvh longer and the sheet starts 100lvh early, so the poster stays pinned until it is fully covered). */
+.backsheet {
+  position: relative;
+  z-index: 1;
+  margin-top: -100lvh;
+  background: var(--color-porcelain);
+}
+.sheet-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--color-kumkum);
+  box-shadow: 0 2px 0 -1px rgb(255 255 255 / 0.8);
+  pointer-events: none;
+}
+/* the back matter is a heavy sheet: its kanku edge casts a soft shadow on the pinned poster beneath it */
+.backsheet {
+  box-shadow: 0 -16px 34px -14px rgb(27 31 54 / 0.26);
+}
+.back {
+  position: relative;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 var(--m, 20px);
+  box-sizing: border-box;
+}
+.rsvp {
+  padding: 72px 0 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  scroll-snap-align: start;
+}
+.rsvp .lead {
+  font-family: var(--font-serif);
+  font-size: 21px;
+  font-weight: 450;
+  line-height: 1.6;
+  color: var(--color-ink);
+  margin: 0 0 8px;
+  max-width: 26ch;
+}
+.narrow .rsvp .lead,
+.back.narrow .rsvp .lead {
+  font-size: 19px;
+}
+.rsvp .share {
+  align-self: flex-start;
+}
+/* The back cover (wow pass): the last screen of the magazine. It and the colophon below it fill exactly one screen,
+   so the page ends on a composed cover: the monogram set like the front cover's names, the wedding day, the closing
+   invitation, and the RSVP as the page's one kumkum element. */
+:root {
+  --foot-h: calc(108px + env(safe-area-inset-bottom));
+  --mono-size: clamp(96px, min(50vw, calc((100svh - 400px) / 2.2)), 230px);
+}
+.rsvp.bcover {
+  min-height: calc(100svh - var(--foot-h));
+  padding: 76px 0 0;
+  gap: 0;
+  box-sizing: border-box;
+  scroll-snap-align: none;
+}
+.mono {
+  font-family: var(--font-anek);
+  font-size: var(--mono-size);
+  font-weight: 760;
+  font-stretch: 100%;
+  line-height: 1;
+  margin: 0;
+  color: var(--color-ink);
+  contain: layout style;
+}
+.mono > .mi {
+  display: block;
+  white-space: nowrap;
+  padding-top: 0.12em;
+}
+/* Latin has no matra above the letters: a little more air under the bar */
+:lang(en) .mono > .mi {
+  padding-top: 0.24em;
+}
+.mono .mrow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: -0.12em;
+}
+.mono .mrow .mi {
+  white-space: nowrap;
+}
+.mono .sang {
+  font-size: 21px;
+  font-weight: 500;
+  font-stretch: 100%;
+}
+.bc-date {
+  margin: 10px 0 0;
+  text-align: right;
+}
+.bc-body {
+  margin-top: auto;
+  padding: 28px 0 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.bcover .lead {
+  margin: 0 0 4px;
+}
+/* the programme (the all-ceremonies recap): days with big dates, a calm column of ceremonies */
+.prog {
+  /* first on the back sheet now: clear of the bar's band */
+  padding: 76px 0 16px;
+  scroll-snap-align: start;
+}
+.prog h2 {
+  margin-bottom: 8px;
+}
+.prog-days {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.prog-day {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  column-gap: 16px;
+  padding: 28px 0 30px;
+}
+.narrow .prog-day,
+.back.narrow .prog-day {
+  grid-template-columns: 64px 1fr;
+  column-gap: 12px;
+}
+.prog-day.on-ink {
+  margin: 12px calc(-1 * var(--m, 20px)) 0;
+  padding: 30px var(--m, 20px) 34px;
+}
+.prog-date {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  position: sticky;
+  top: 76px;
+}
+.prog-date .d {
+  font-family: var(--font-anek);
+  font-size: 64px;
+  font-weight: 760;
+  font-stretch: 88%;
+  line-height: 1;
+  padding-top: 0.12em;
+}
+.prog-date .m {
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.3;
+  margin-top: 4px;
+}
+.prog-date .w {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.prog-evs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+.prog-ev {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.prog-ev .t {
+  margin: 6px 0 0;
+}
+.prog-h {
+  margin: 0;
+}
+.prog-title {
+  font-family: var(--font-anek);
+  font-size: 30px;
+  font-weight: 720;
+  font-stretch: 96%;
+  line-height: 1.22;
+  text-align: left;
+  min-height: 44px;
+  padding: 2px 0;
+}
+.narrow .prog-title {
+  font-size: 26px;
+}
+.prog-ev .sub {
+  margin: 0;
+}
+.prog-ev .ven {
+  margin: 8px 0 0;
+}
+.prog-times {
+  display: grid;
+  grid-template-columns: max-content max-content;
+  column-gap: 18px;
+  row-gap: 2px;
+  margin: 12px 0 0;
+}
+.prog-times dd {
+  margin: 0;
+}
+.prog-ev .acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.pill.solid {
+  border-color: transparent;
+  background: var(--color-shade);
+}
+.on-ink .pill.solid {
+  background: rgb(242 244 243 / 0.12);
+}
+.foot {
+  max-width: 480px;
+  height: var(--foot-h);
+  margin: 0 auto;
+  padding: 6px var(--m, 20px) calc(18px + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 4px;
+}
+.foot-row {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 22px;
+}
+.foot .lnk {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 620;
+}
+.foot .credit {
+  margin-top: 2px;
+}
+
+/* ── welcome: the invitation drawn in hairline ────────────────────────────────────────────────────────────────── */
+.welcome {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: var(--color-porcelain);
+  overflow: hidden;
+}
+.welcome[data-fonts="0"] .wtext {
+  visibility: hidden;
+}
+.wcol {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+  width: var(--W);
+}
+.w-abs {
+  position: absolute;
+  left: var(--m);
+  width: var(--M);
+}
+.toran {
+  display: block;
+  overflow: visible;
+}
+.door {
+  display: block;
+  font-family: var(--font-anek);
+  font-weight: 120;
+  font-stretch: 75%;
+  line-height: 1;
+  white-space: nowrap;
+  margin: 0;
+}
+.wmid {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+/* Normal width (no font-stretch): the kept sweep's picture of the welcome is canvas text, which has no width axis,
+   and wide names shrank 8% in it for the second the page leans in. A size up keeps their weight on the page. */
+.wmid .wnames {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 6px 0 4px;
+}
+.narrow .wmid .wnames {
+  font-size: 28px;
+}
+.wbtn {
+  display: flex;
+  justify-content: center;
+}
+.wctl {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+}
+.wseg {
+  display: inline-flex;
+  border-radius: 22px;
+  background: var(--color-shade);
+}
+.wseg button {
+  position: relative;
+  width: 48px;
+  height: 44px;
+  font-size: 15px;
+  font-weight: 620;
+  border-radius: 22px;
+}
+.wseg .lmark {
+  position: absolute;
+  left: 15px;
+  right: 15px;
+  bottom: 8px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--color-kumkum);
+}
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 4px;
+  font-size: 15px;
+  font-weight: 620;
+}
+.track {
+  width: 40px;
+  height: 24px;
+  border-radius: 12px;
+  background: var(--color-shade);
+  position: relative;
+  transition:
+    background-color 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  border: 1.5px solid var(--color-slate);
+}
+/* Real elements, not ::before/::after: the kept sweep paints the welcome into a picture for its press, and pseudo
+   elements and shadows are not in it (the knob and the underline vanished for that second). */
+.knob {
+  position: absolute;
+  top: 2.5px;
+  left: 2.5px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--color-slate);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.switch[aria-checked="true"] .track {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+}
+.switch[aria-checked="true"] .knob {
+  transform: translateX(16px);
+  background: var(--color-porcelain);
+}
+
+/* ── the linear magazine (reduced motion, tier 3, small or zoomed screens) ────────────────────────────────────── */
+/* Each spread is a page: an 8 px gutter of shade between them, so a couple cropped at a page's foot reads as a bleed
+   at that page's edge, never as a figure cut off in the middle of the screen. */
+.linear {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--color-shade);
+}
+.lin-sec {
+  position: relative;
+  height: var(--H);
+  overflow: hidden;
+}
+.lin-sec.tall {
+  height: auto;
+  min-height: var(--H);
+  overflow: visible;
+}
+.lin-couple {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.mag-lin {
+  visibility: visible;
+  transform: none;
+  left: 0;
+  right: 0;
+}
+.mag-lin .mag-traits {
+  display: none;
+}
+.lin-traits {
+  padding: 28px var(--m) 36px;
+}
+.lin-traits .mag-traits {
+  position: relative;
+  display: block;
+}
+.lin-traits ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* ── variants chosen by the layout pass ───────────────────────────────────────────────────────────────────────── */
+[data-pillsrow="1"] .col .pills,
+:not([data-pillsrow="1"]) > .frame .pills-row,
+.stage:not([data-pillsrow="1"]) .pills-row,
+.linear:not([data-pillsrow="1"]) .pills-row {
+  display: none;
+}
+.stage[data-moscol="1"] .mos-band,
+.stage:not([data-moscol="1"]) .mos-col,
+.linear .mos-col {
+  display: none;
+}
+.panel:not([data-paper="ink"]) .panel-sky {
+  display: none;
+}
+.snapm {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  scroll-snap-align: start;
+  pointer-events: none;
+}
+
+/* countdown digits roll in their cells, only while the spread is on screen */
+.ticking .cells {
+  clip-path: inset(-0.3em -0.2em 0 -0.2em);
+}
+.ticking .cells > .rolled {
+  display: inline-block;
+  animation: roll 0.24s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+@keyframes roll {
+  from {
+    transform: translateY(70%);
+  }
+  to {
+    transform: none;
+  }
+}
+/* the gallery folio rolls too (wow pass): only the digit that changed, the way the photos went, once per change */
+.folio .fn .cells {
+  clip-path: inset(-0.1em -0.2em -0.04em -0.2em);
+}
+.folio .fn .cells > .rolled {
+  display: inline-block;
+  animation: roll 0.24s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.folio .fn[data-dir="down"] .cells > .rolled {
+  animation-name: roll-down;
+}
+@keyframes roll-down {
+  from {
+    transform: translateY(-70%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* linear magazine extras */
+.linear .dot-slot {
+  background: var(--color-kumkum);
+  border-radius: 50%;
+}
+
+/* ── porcelain grain (wow pass): a barely visible paper tooth under the ink on every paper surface, set once after the
+   reveal as --grain (stage/grain.ts); static, so it costs nothing at rest. Last in the file so the shorthand
+   backgrounds above (the covers' paper) keep it. ───────────────────────────────────────────────────────────────── */
+html,
+.paper,
+.panel,
+.mag,
+.backsheet,
+.sweep,
+.lin-sec,
+.csheet,
+.bar[data-band="1"] {
+  background-image: var(--grain, none);
+  background-size: 128px 128px;
+}

@@ -1,0 +1,279 @@
+/* E · Dreamy: the gallery deck and its full-screen viewer (ui/Deck.tsx, ui/Viewer.tsx). Own class names (dk-, vw-),
+   so nothing in dreamy.css reaches in. Only transform and opacity ever animate; shadows are tinted lilac and rose,
+   never grey. The glass skin of the buttons is the site's own `.glass` (day by default, `.night` in the viewer). */
+
+/* ---- the deck --------------------------------------------------------------------------------------------- */
+.dk {
+  position: relative;
+}
+.dk-stage {
+  position: relative;
+  margin: 0 auto;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.dk-card {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  transform-origin: 50% 100%;
+  cursor: grab;
+  color: inherit;
+  /* depth: a long soft lilac fall and a rose bloom close under the photo */
+  box-shadow:
+    0 30px 46px -28px rgba(92, 64, 150, 0.55),
+    0 8px 20px -10px rgba(214, 150, 190, 0.45);
+  -webkit-tap-highlight-color: transparent;
+}
+.dk-card[data-hidden="1"] {
+  visibility: hidden !important;
+}
+.dk-stage[data-drag="1"] .dk-card {
+  cursor: grabbing;
+}
+.dk-face {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  border-radius: inherit;
+  transition: transform 140ms ease-out;
+}
+/* press: the photo gives a little under the thumb; while it is dragged it lifts */
+.dk-card:active .dk-face {
+  transform: scale(0.985);
+}
+.dk-stage[data-drag="1"] .dk-card[data-top="1"] .dk-face {
+  transform: scale(1.012);
+}
+.dk-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 360ms ease-out;
+  pointer-events: none;
+}
+.dk-img[data-loaded="1"] {
+  opacity: 1;
+}
+.dk-haze {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: #fcf0f2;
+  opacity: 0;
+  pointer-events: none;
+}
+/* the top card's quiet sign that it opens: a small pearl glass disc in its lower right corner */
+.dk-expand {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: #2a1e3c;
+  background: rgba(255, 248, 241, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 4px 14px rgba(92, 64, 150, 0.28);
+  opacity: 0;
+  transform: scale(0.8);
+  transition:
+    opacity 220ms ease-out,
+    transform 220ms ease-out;
+}
+.dk-card[data-top="1"] .dk-expand {
+  opacity: 1;
+  transform: none;
+}
+.dk-stage[data-drag="1"] .dk-expand {
+  opacity: 0;
+}
+.dk-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 14px auto 0;
+}
+.dk .dk-btn {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+}
+.dk .dk-btn[aria-disabled="true"] {
+  opacity: 0.4;
+}
+.dk-rail {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.dk-rail i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(78, 64, 100, 0.45);
+  transition: transform 200ms ease-out;
+}
+.dk-rail i[data-on="1"] {
+  background: #f1c25f;
+  transform: scale(1.34);
+  box-shadow: 0 0 8px 2px rgba(247, 217, 138, 0.85);
+}
+
+/* ---- the viewer ------------------------------------------------------------------------------------------- */
+html[data-viewer="1"] {
+  overflow: hidden;
+}
+.vw {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  touch-action: none;
+  overscroll-behavior: contain;
+  color: #fff8f1;
+  --ink: #fff8f1;
+  --ink-2: #d8d0f2;
+  -webkit-tap-highlight-color: transparent;
+}
+.vw-bg {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 78% at 50% 38%, #2c2763 0%, #211d4b 52%, #181538 100%);
+  opacity: 0;
+  transition: opacity 280ms ease-out;
+}
+.vw[data-phase="open"] .vw-bg {
+  opacity: 1;
+}
+.vw[data-phase="leave"] .vw-bg {
+  opacity: 0;
+  transition-duration: 300ms;
+}
+.vw-stage {
+  position: absolute;
+  inset: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.vw-slide {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.vw-photo {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 14px;
+  transform-origin: 50% 50%;
+  pointer-events: auto;
+  box-shadow: 0 40px 70px -40px rgba(8, 4, 28, 0.85);
+  transition:
+    transform 320ms cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 240ms ease-out;
+}
+.vw[data-phase="enter"] .vw-photo {
+  transition: none;
+}
+.vw[data-phase="leave"] .vw-photo {
+  transition:
+    transform 300ms cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 240ms ease-out;
+}
+.vw-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 260ms ease-out;
+  pointer-events: none;
+}
+.vw-photo img[data-loaded="1"] {
+  opacity: 1;
+}
+.vw-ui {
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+.vw[data-phase="open"] .vw-ui {
+  opacity: 1;
+  transition-delay: 90ms;
+}
+.vw .vw-close {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  right: calc(var(--gut, 24px) - 6px);
+  width: 44px;
+  min-height: 44px;
+  height: 44px;
+  padding: 0;
+}
+.vw-foot {
+  position: absolute;
+  left: var(--gut, 24px);
+  right: var(--gut, 24px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 22px);
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  align-items: center;
+  gap: 12px;
+}
+.vw .vw-btn {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+}
+.vw .vw-btn[aria-disabled="true"] {
+  opacity: 0.4;
+}
+.vw-cap {
+  margin: 0;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 430;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+.vw-count {
+  display: block;
+  margin-top: 2px;
+  color: #d8d0f2;
+  font-size: 15px;
+  font-weight: 480;
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 720px) {
+  .vw-foot {
+    left: calc(50% - 240px);
+    right: calc(50% - 240px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dk-face,
+  .dk-img,
+  .dk-expand,
+  .vw-bg,
+  .vw-photo,
+  .vw-photo img,
+  .vw-ui {
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}

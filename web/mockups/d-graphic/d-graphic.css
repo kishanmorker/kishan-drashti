@@ -1,0 +1,1197 @@
+@import "tailwindcss";
+
+/* D · Graphic ("Bandhani print"). One flat dye field per page, Anek in wide black posters, the couple as a die-cut
+   sticker. Hierarchy comes from the width axis; the only shadows are hard offset prints. */
+
+@theme {
+  --color-mor: #005c66;
+  --color-mor-night: #00262b;
+  --color-haldi: #ffc20e;
+  --color-kanku: #c8102e;
+  --color-gali: #1e1b5c;
+  --color-chokha: #fff8ec;
+  --color-genda: #f68b1f;
+  --color-rani: #f05fa6;
+  --color-sindoor: #9c0b2b;
+  --font-anek: "Anek Gujarati", "Anek Devanagari", system-ui, sans-serif;
+}
+
+:root {
+  --mor: #005c66;
+  --mor-night: #00262b;
+  --haldi: #ffc20e;
+  --kanku: #c8102e;
+  --gali: #1e1b5c;
+  --chokha: #fff8ec;
+  --genda: #f68b1f;
+  --rani: #f05fa6;
+  --sindoor: #9c0b2b;
+  --font: "Anek Gujarati", "Anek Devanagari", system-ui, sans-serif;
+  --fs-h: 24px;
+  --fs-b: 18px;
+  --fs-s: 15px;
+  --gap: 10px;
+  --safe-t: env(safe-area-inset-top, 0px);
+  /* house chip colours unless a page sets its own */
+  --chip-bg: #fff8ec;
+  --chip-ink: #005c66;
+  --chip-print: #ffc20e;
+  color-scheme: light;
+}
+html[lang="hi"] {
+  --font: "Anek Devanagari", "Anek Gujarati", system-ui, sans-serif;
+}
+@media (max-width: 399px) {
+  :root {
+    --fs-h: 21px;
+    --fs-b: 17px;
+  }
+}
+
+/* Element resets live in the base layer, so Tailwind utilities (the kept OpenButton is styled with them) win. */
+@layer base {
+  html,
+  body {
+    margin: 0;
+    background: var(--mor);
+  }
+  body {
+    font-family: var(--font);
+    color: var(--chokha);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+  }
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+  p,
+  h1,
+  h2,
+  h3,
+  ul,
+  ol,
+  figure {
+    margin: 0;
+    padding: 0;
+  }
+  ul,
+  ol {
+    list-style: none;
+  }
+  img {
+    display: block;
+  }
+}
+html.locked,
+html.locked body {
+  overflow: hidden;
+}
+html.snap {
+  scroll-snap-type: y proximity;
+}
+html.qa {
+  scroll-snap-type: none !important;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* ---- type scale: three sizes below the posters ------------------------------------------------------------------ */
+.t-h {
+  font-size: var(--fs-h);
+  font-weight: 700;
+  font-stretch: 110%;
+  line-height: 1.15;
+}
+.t-b {
+  font-size: var(--fs-b);
+  font-weight: 500;
+  line-height: 1.42;
+}
+.t-s {
+  font-size: var(--fs-s);
+  font-weight: 500;
+  line-height: 1.38;
+}
+.w7 {
+  font-weight: 700;
+}
+.w6 {
+  font-weight: 600;
+}
+
+.poster {
+  position: absolute;
+  display: block;
+  margin: 0;
+  white-space: nowrap;
+  line-height: 1;
+  font-weight: 800;
+  font-stretch: 125%;
+  font-kerning: none;
+  font-feature-settings: "kern" 0;
+  color: var(--poster);
+  pointer-events: none;
+}
+.poster {
+  isolation: isolate;
+}
+/* the second plate: the same word in the page's ghost ink, shown only while it slides into register (misreg()) */
+.poster::before {
+  content: attr(data-text);
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: -1;
+  white-space: nowrap;
+  color: var(--ghost, var(--kanku));
+  visibility: hidden;
+  pointer-events: none;
+}
+.poster.misreg::before {
+  animation: misreg 640ms cubic-bezier(0.2, 0.75, 0.25, 1) var(--md, 0s) both;
+}
+@keyframes misreg {
+  0% {
+    visibility: visible;
+    transform: translate3d(var(--mx, 7px), var(--my, 5px), 0);
+  }
+  88% {
+    visibility: visible;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    visibility: hidden;
+    transform: translate3d(0, 0, 0);
+  }
+}
+.poster .cl {
+  display: inline-block;
+  clip-path: inset(-0.4em -0.6em -0.32em -0.6em);
+}
+.poster .cli {
+  display: inline-block;
+}
+
+/* ---- the welcome overlay and the story stage ---------------------------------------------------------------------- */
+.welcome {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--mor);
+  overflow: hidden;
+}
+.pin {
+  position: relative;
+  /* the story (1720 svh) plus one more screen during which the stage stays pinned while the recap sheet is laid over
+     the closing (finish pass: the stage used to scroll away, so the closing poster was cut by the top edge) */
+  height: calc(1720svh + 200lvh);
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100lvh;
+  overflow: hidden;
+  contain: layout paint;
+}
+.field {
+  position: absolute;
+  inset: 0;
+  background: var(--mor);
+}
+.page {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100svh;
+  visibility: hidden;
+  color: var(--text);
+}
+.page-over {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: auto;
+  z-index: 21;
+  visibility: hidden;
+}
+.snap-mark {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  scroll-snap-align: start;
+  pointer-events: none;
+}
+.stage-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 30;
+  pointer-events: none;
+  visibility: hidden;
+}
+.slab {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -12px;
+  height: calc(100lvh + 24px);
+  z-index: 31;
+  visibility: hidden;
+  pointer-events: none;
+  --s: 12px;
+  -webkit-mask:
+    radial-gradient(circle var(--s) at var(--s) var(--s), #000 96%, transparent) 0 0 / calc(2 * var(--s)) calc(2 * var(--s)) repeat-x,
+    linear-gradient(#000, #000) 0 var(--s) / 100% calc(100% - 2 * var(--s)) no-repeat,
+    radial-gradient(circle var(--s) at var(--s) var(--s), #000 96%, transparent) 0 100% / calc(2 * var(--s)) calc(2 * var(--s)) repeat-x;
+  mask:
+    radial-gradient(circle var(--s) at var(--s) var(--s), #000 96%, transparent) 0 0 / calc(2 * var(--s)) calc(2 * var(--s)) repeat-x,
+    linear-gradient(#000, #000) 0 var(--s) / 100% calc(100% - 2 * var(--s)) no-repeat,
+    radial-gradient(circle var(--s) at var(--s) var(--s), #000 96%, transparent) 0 100% / calc(2 * var(--s)) calc(2 * var(--s)) repeat-x;
+}
+.band-top {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(64px + var(--safe-t));
+  background: var(--mor-night);
+  z-index: 20;
+  visibility: hidden;
+}
+.band-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100svh - var(--band-max, 120px));
+  height: calc(var(--band-max, 120px) + 100lvh - 100svh);
+  background: var(--mor-night);
+  z-index: 20;
+  visibility: hidden;
+}
+
+/* The page printed in behind the print front (engine.revealFrame): its own field, under the canvas and clipped to the
+   reveal line, so its poster, facts and buttons appear as the dye finishes (QA: the poster used to wait for the rest,
+   so the last fifth of every print showed a page without its name). Its couple is printed by the canvas, and the
+   arrival stickers wait for the rest, where they stamp. */
+.page.printing {
+  z-index: 0;
+}
+.page.printing::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 100lvh;
+  background: var(--reveal-bg);
+}
+.page.printing .couple,
+.page.printing [data-arrive] {
+  visibility: hidden;
+}
+/* tier 2: the Lagna poster is printed at a narrower, lighter cut and swells to its full width at the rest */
+.page.printing .poster.swell-pre {
+  font-variation-settings: "wdth" 112, "wght" 700;
+}
+
+/* ---- couple and solos ---------------------------------------------------------------------------------------------- */
+.couple {
+  position: absolute;
+  transform-origin: 0 0;
+}
+.couple > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+.couple > canvas {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* ---- stickers, discs, chips, pills --------------------------------------------------------------------------------- */
+.stk {
+  display: inline-block;
+  background: var(--stk-bg);
+  color: var(--stk-ink);
+  border-radius: 12px;
+  padding: 0.3em 0.6em 0.2em;
+  box-shadow:
+    0 0 0 3px var(--chokha),
+    6px 6px 0 3px var(--stk-print);
+  transform-origin: 30% 60%;
+}
+.disc {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--disc, var(--kanku));
+  color: var(--disc-text, var(--chokha));
+  box-shadow:
+    0 0 0 3px var(--chokha),
+    6px 6px 0 3px var(--disc-print, var(--haldi));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.disc.flat {
+  box-shadow: 0 0 0 3px var(--chokha);
+}
+
+/* Controls: the face (::after) sits on the print (::before), both under the label inside the control's own stacking
+   context. A press moves the control 2 px into its print: the print counter-moves, so only transforms animate. */
+.chip,
+.pill {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  min-width: 44px;
+  padding: 0 18px;
+  border-radius: 22px;
+  background: transparent;
+  color: var(--chip-ink);
+  font-weight: 650;
+  font-size: 17px;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    color 140ms linear,
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.chip::before,
+.pill::before,
+.chip::after,
+.pill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+}
+.chip::before,
+.pill::before {
+  background: var(--chip-print);
+  transform: translate(4px, 4px);
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 140ms linear;
+}
+.chip::after,
+.pill::after {
+  background: var(--chip-bg);
+  transition: background-color 140ms linear;
+}
+.chip:active,
+.pill:active {
+  transform: translate(2px, 2px);
+  transition-duration: 120ms;
+}
+.chip:active::before,
+.pill:active::before {
+  transform: translate(2px, 2px);
+  transition-duration: 120ms;
+}
+.chip.outline {
+  color: var(--chokha);
+}
+.chip.outline::after {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--chokha);
+}
+.chip.outline::before {
+  display: none;
+}
+.chip.big {
+  height: 52px;
+  border-radius: 26px;
+  font-size: 18px;
+}
+.chips-row {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: calc(100svh - 60px);
+  display: flex;
+  gap: 12px;
+  z-index: 40;
+}
+.chips-row {
+  pointer-events: none;
+}
+.chips-row .chip {
+  visibility: hidden;
+  pointer-events: auto;
+}
+
+/* the double focus ring (chokha inside gali), in the base layer so the kept OpenButton keeps its own ring */
+@layer base {
+  :where(button, a, [tabindex]):focus-visible {
+    outline: 2px solid var(--gali);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--chokha);
+  }
+}
+
+/* ---- top bar and the toran rail ------------------------------------------------------------------------------------ */
+.toran {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: var(--safe-t);
+  height: 8px;
+  z-index: 51;
+  pointer-events: none;
+}
+.topbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 50;
+  padding: calc(var(--safe-t) + 12px) 12px 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+.topbar > * {
+  pointer-events: auto;
+}
+/* past the pinned story (recap, footer) the page scrolls under the bar: a solid house strip hides it */
+.topbar.solid {
+  background: var(--mor);
+  padding-bottom: 10px;
+  pointer-events: auto;
+}
+.topbar .right {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+.topbar .left {
+  display: flex;
+  gap: 8px;
+  flex: none;
+}
+.seg {
+  display: inline-flex;
+  height: 44px;
+  border-radius: 22px;
+  color: var(--chip-ink);
+  position: relative;
+  isolation: isolate;
+  flex: none;
+}
+.seg::before,
+.seg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+}
+.seg::before {
+  background: var(--chip-print);
+  transform: translate(4px, 4px);
+}
+.seg::after {
+  background: var(--chip-bg);
+}
+.seg button {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 10px;
+  border-radius: 22px;
+  font-weight: 650;
+  font-size: 16px;
+  line-height: 1;
+  transition:
+    background-color 140ms linear,
+    color 140ms linear;
+}
+.seg button[aria-pressed="true"] {
+  background: var(--chip-ink);
+  color: var(--chip-bg);
+}
+/* segments sit inside their pill: an inset ring that contrasts with each segment's own face */
+.seg button:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 3px var(--chip-ink);
+}
+.seg button[aria-pressed="true"]:focus-visible {
+  box-shadow: inset 0 0 0 3px var(--chip-bg);
+}
+.jump {
+  min-width: 0;
+  max-width: 100%;
+  padding: 0 14px 0 12px;
+}
+.jump .lbl {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  /* a tall line box, so matras above the headline (ि, ે) are not clipped */
+  line-height: 1.7;
+}
+.key {
+  display: inline-grid;
+  grid-template-columns: 6px 6px;
+  gap: 2px;
+  transform: rotate(45deg);
+  flex: none;
+}
+.key i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.icon {
+  width: 44px;
+  padding: 0;
+  flex: none;
+}
+/* Small phones (360 wide): the jump pill's label must not be cut (it used to read "આરવ અને પ્રિ…"). The key gives
+   way, the label steps down to 15 px and the bar's gutters tighten; every label in the three languages fits. */
+@media (max-width: 399px) {
+  .topbar {
+    padding-left: 10px;
+    padding-right: 10px;
+    gap: 6px;
+  }
+  .topbar .right {
+    gap: 6px;
+  }
+  .jump {
+    padding: 0 13px;
+    font-size: 15px;
+  }
+  .jump .key {
+    display: none;
+  }
+}
+
+/* ---- pages --------------------------------------------------------------------------------------------------------- */
+.abs {
+  position: absolute;
+}
+.col {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.dot-line {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.dot-line i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--counter);
+  transform: translateY(-1px);
+}
+.swatch {
+  display: inline-flex;
+  gap: 4px;
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+.swatch i {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--text);
+}
+.slot {
+  position: absolute;
+  pointer-events: none;
+}
+html.slots .slot {
+  outline: 2px dashed var(--chokha);
+  outline-offset: -2px;
+}
+
+/* trait deck */
+.deck {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.deck .stk {
+  --stk-bg: var(--chokha);
+  --stk-ink: var(--gali);
+  --stk-print: var(--haldi);
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+  font-weight: 700;
+  font-size: var(--fs-b);
+  line-height: 1.25;
+  padding: 0.45em 0.7em 0.35em;
+  transform: rotate(-2deg);
+}
+.deck .count {
+  display: block;
+  font-size: var(--fs-s);
+  font-weight: 600;
+  color: var(--mor);
+  margin-top: 2px;
+}
+.round {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ri, var(--gali));
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.round::before,
+.round::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  z-index: -1;
+}
+.round::before {
+  background: var(--rp, var(--kanku));
+  transform: translate(4px, 4px);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.round::after {
+  background: var(--rb, var(--haldi));
+}
+.round:active {
+  transform: translate(2px, 2px);
+}
+.round:active::before {
+  transform: translate(2px, 2px);
+}
+.round[aria-disabled="true"] {
+  opacity: 0.4;
+}
+
+/* gallery: see chapters/gallery.css */
+
+/* closing ticker */
+.ticker {
+  position: absolute;
+  height: 44px;
+  background: var(--haldi);
+  color: var(--gali);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  transform-origin: 50% 50%;
+}
+.ticker .run {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  white-space: nowrap;
+  font-weight: 800;
+  font-stretch: 118%;
+  font-size: var(--fs-h);
+  line-height: 1;
+  padding-top: 0.1em;
+}
+.ticker .ab {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--chokha);
+  box-shadow: inset 0 0 0 3px var(--gali);
+}
+
+/* recap */
+.recap {
+  position: relative;
+  background: var(--mor);
+  padding: 72px 0 24px;
+}
+/* Story mode: the recap is a new sheet laid over the pinned closing. It rises from the bottom as the story ends, led by a
+   haldi zig-zag edge (the toran's cut, a kankotri accent), and covers the whole screen before the stage unpins. */
+.story .recap {
+  /* no z-index: painted after the pinned stage in document order, it covers it, and the detail sheets inside it stay in
+     the root stacking context (with a z-index they sat under the footer and the grain) */
+  margin-top: -100lvh;
+  /* with the footer it covers the screen at the end (the footer is about 150 px; the solid bar hides any rest) */
+  min-height: calc(100lvh - 150px);
+}
+.story .recap::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -11px;
+  height: 12px;
+  background:
+    linear-gradient(135deg, transparent 50%, var(--haldi) 50%) 0 0 / 16px 12px repeat-x,
+    linear-gradient(225deg, transparent 50%, var(--haldi) 50%) 0 0 / 16px 12px repeat-x;
+  pointer-events: none;
+}
+.story .footer {
+  position: relative;
+  background: var(--mor);
+  padding-bottom: calc(28px + env(safe-area-inset-bottom) + var(--end-pad, 0px));
+}
+.plate {
+  margin: 0 16px;
+  background: var(--haldi);
+  padding: 6px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.tile {
+  position: relative;
+  min-height: 232px;
+  padding: 14px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--field);
+  color: var(--text);
+}
+.tile .ttl {
+  color: var(--poster);
+  font-weight: 800;
+  font-stretch: 125%;
+  font-kerning: none;
+  white-space: nowrap;
+  line-height: 0.98;
+  margin: 6px 0 6px;
+}
+.tile .key {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+}
+.tile .chip {
+  margin-top: auto;
+  align-self: flex-start;
+  height: 44px;
+  padding: 0 14px;
+  font-size: 15px;
+}
+.footer {
+  padding: 28px 16px calc(28px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.footer .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+/* sheets and menu */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: color-mix(in srgb, var(--mor-night) 55%, transparent);
+}
+.menu {
+  position: fixed;
+  left: 8px;
+  right: 8px;
+  top: calc(var(--safe-t) + 64px);
+  z-index: 61;
+  background: var(--chokha);
+  color: var(--gali);
+  border-radius: 20px;
+  padding: 10px 8px;
+  box-shadow: 6px 6px 0 0 var(--haldi);
+  max-height: calc(100svh - 96px);
+  overflow: auto;
+}
+.menu h2 {
+  padding: 6px 12px 8px;
+}
+.menu button {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 12px;
+  border-radius: 14px;
+  text-align: left;
+}
+.menu button[aria-current="true"] {
+  background: color-mix(in srgb, var(--mor) 10%, transparent);
+}
+/* press states (finish pass): every tappable answers the finger */
+.menu button {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.menu button:active {
+  transform: translate(1px, 1px) scale(0.985);
+  background: color-mix(in srgb, var(--mor) 16%, transparent);
+  transition-duration: 120ms;
+}
+.seg button:active {
+  transform: scale(0.94);
+}
+.seg button {
+  transition:
+    background-color 140ms linear,
+    color 140ms linear,
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.deck .stk:active,
+.stk[role="figure"]:active {
+  transform: rotate(-2deg) translate(2px, 2px);
+}
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 62;
+  overflow: auto;
+  background: var(--field);
+  color: var(--text);
+  padding: calc(var(--safe-t) + 20px) 16px 32px;
+}
+.toast {
+  position: fixed;
+  left: 50%;
+  /* under the top bar: it never covers the thumb-zone buttons it confirms (RSVP, share, map, calendar) */
+  top: calc(var(--safe-t) + 66px);
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  text-align: center;
+  z-index: 70;
+  transform: translateX(-50%);
+  background: var(--chokha);
+  color: var(--gali);
+  border-radius: 22px;
+  padding: 12px 18px;
+  box-shadow: 4px 4px 0 0 var(--haldi);
+  font-weight: 650;
+}
+.skip {
+  position: fixed;
+  left: 12px;
+  top: 12px;
+  z-index: 200;
+  transform: translateY(-200%);
+}
+.skip:focus-visible {
+  transform: none;
+}
+
+/* Screen-print grain (finish pass): one static speckle tile over the opened invitation, ink grains and paper flecks
+   at low alpha, so the flat dyes read as printed. No blend mode and no animation: a plain composited layer. */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  pointer-events: none;
+  background-image: var(--grain);
+  background-size: 200px 200px;
+  background-repeat: repeat;
+}
+
+/* the couple sticker is tappable for a squish (and a haptic tick); it needs no focus, it carries no function */
+.couple.tap {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* plain document (reduced motion, ?plain=1) */
+.plain .page {
+  position: relative;
+  visibility: visible;
+  min-height: 100svh;
+  overflow: hidden;
+  background: var(--field);
+}
+.plain .page-over {
+  visibility: visible;
+}
+.plain .topbar {
+  position: absolute;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poster.misreg::before {
+    animation: none;
+    visibility: hidden;
+  }
+  .chip,
+  .pill,
+  .chip::before,
+  .pill::before,
+  .chip::after,
+  .pill::after,
+  .round,
+  .round::before {
+    transition: none;
+  }
+}
+
+/* ---- stage 3: scroll models (?mode=rest|swipe|story) and palettes --------------------------------------------------- */
+/* The dock: the next arrow (and the story play / pause twin), a round chip in the page's colours with its hard print,
+   stamped in when a scene lands and gone while a move plays. Placed per scene where nothing is (Story.tsx dockPlace). */
+.dock {
+  position: fixed;
+  z-index: 45;
+  animation: dock-stamp 380ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.dock .chevron-bob,
+.dock svg {
+  display: block;
+}
+@keyframes dock-stamp {
+  0% {
+    transform: scale(0.6) rotate(-8deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+.dock-seg button {
+  width: 48px;
+  min-width: 48px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+/* the closing's share button leaves room on its right for the arrow (the twin in story mode) */
+html[data-dock] .story .closing-actions .chip.outline {
+  margin-right: 56px;
+}
+html[data-dock="story"] .story .closing-actions .chip.outline {
+  margin-right: 112px;
+}
+
+/* the first-scene hint: text and a chevron that nudges up three times, then rests (story: "tap to continue") */
+.hint-stk {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 4px;
+}
+.hint-stk svg {
+  flex: none;
+  animation: hint-nudge 1100ms cubic-bezier(0.45, 0, 0.55, 1) 600ms 3 both;
+}
+.hint-stk.tap svg {
+  animation-name: hint-nudge-x;
+}
+@keyframes hint-nudge {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  45% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes hint-nudge-x {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  45% {
+    transform: translateX(5px);
+  }
+}
+
+/* story mode: the toran rail becomes the progress strips (one per chapter), in the giant type's ink of the page */
+.story-bars {
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  top: calc(var(--safe-t) + 4px);
+  height: 4px;
+  z-index: 51;
+  display: flex;
+  gap: 4px;
+  pointer-events: none;
+}
+.story-bars .bar {
+  position: relative;
+  flex: 1;
+  border-radius: 2px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--bar) 34%, transparent);
+}
+.story-bars .fill {
+  position: absolute;
+  inset: 0;
+  background: var(--bar);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+
+/* the toran's "you are here" knot (rest, swipe, free): a chokha dot in the current chapter's flag */
+.toran .knot {
+  transition: none;
+}
+
+/* the palette button: four dyes of the current palette as a chaubandi key */
+.pal-key {
+  display: inline-grid;
+  grid-template-columns: 8px 8px;
+  gap: 2px;
+  transform: rotate(45deg);
+}
+.pal-key i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--chip-ink);
+}
+.pal-menu [role="radiogroup"] {
+  display: flex;
+  flex-direction: column;
+}
+.pal-menu button[role="radio"] {
+  justify-content: space-between;
+}
+.pal-menu button[aria-checked="true"] {
+  background: color-mix(in srgb, var(--mor) 12%, transparent);
+  box-shadow: inset 0 0 0 2px var(--gali);
+}
+.pal-row {
+  display: inline-flex;
+  order: 2;
+  flex: none;
+}
+.pal-row i {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  margin-left: -5px;
+  box-shadow: 0 0 0 2px var(--chokha);
+}
+.pal-row i:first-child {
+  margin-left: 0;
+}
+
+/* swipe and story: one-finger vertical panning is the scene controller's, so the photo strip keeps only its own
+   sideways pan (pan-y on it used to let a vertical swipe that started on a photo scroll the page natively) */
+html[data-scene-mode="swipe"] .g-strip,
+html[data-scene-mode="story"] .g-strip {
+  touch-action: pan-x pinch-zoom;
+}
+@media (max-width: 399px) {
+  .topbar .left {
+    gap: 6px;
+  }
+}
+
+/* rest / swipe / story on short screens: the recap and the footer are one finished scene (at 360x740 they ran 88 px
+   past the screen, which made a second "end" scene one short flick away from the recap) */
+@media (max-height: 860px) {
+  html[data-compact] .story .recap {
+    padding-top: 64px;
+    padding-bottom: 16px;
+  }
+  html[data-compact] .story .tile {
+    min-height: 196px;
+  }
+  html[data-compact] .story .footer {
+    padding-top: 18px;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom) + var(--end-pad, 0px));
+    gap: 12px;
+  }
+}
+
+/* the welcome's date disc (stage 3): ring and print as real boxes, so the open sweep's painted copy keeps them */
+.disc-wrap .disc-print,
+.disc-wrap .disc.solid {
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: calc(100% + 6px);
+  height: calc(100% + 6px);
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+.disc-wrap .disc-print {
+  background: var(--disc-print, var(--haldi));
+  transform: translate(6px, 6px);
+}
+.disc-wrap .disc.solid {
+  box-shadow: none;
+  border: 3px solid var(--chokha);
+}
+/* the welcome's bar controls carry their face as a real background too (the painted copy has no pseudo-elements, so
+   the language control and the round buttons lost their faces in the bend and their labels sank into the field) */
+.welcome .seg,
+.welcome .pill {
+  background: var(--chip-bg);
+}
+
+/* narrow phones: the map and calendar chips step down a little, so the next arrow has its corner in every language
+   (in English the calendar chip ended at x 305 of 360, under the arrow) */
+@media (max-width: 399px) {
+  .chips-row {
+    gap: 10px;
+  }
+  .chips-row .chip {
+    padding: 0 13px;
+    font-size: 16px;
+  }
+}
+
+/* compact layout: the recap takes its content's height and the footer fills the rest of the screen (Story.tsx), so
+   the pair is one scene in every language (English's two-row footer used to push it 19 px past 740) */
+html[data-compact] .story .recap {
+  min-height: 0;
+}
+
+/* story mode on the cover: the play / pause and next pair stands upright in the free corner beside the groom's hem */
+.dock-seg.upright {
+  flex-direction: column;
+  height: auto;
+  width: 44px;
+}
+.dock-seg.upright button {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+}

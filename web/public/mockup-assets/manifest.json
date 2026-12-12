@@ -1,0 +1,542 @@
+[
+ {
+  "url": "/mockup-assets/couple_lagna.webp",
+  "w": 813,
+  "h": 1009,
+  "alpha": true,
+  "kind": "couple",
+  "desc": "OLD painted miniature style (owner dislikes it; do not use). OLD painted miniature style (owner dislikes it; do not use). OLD painted miniature style (owner dislikes it; do not use). OLD painted miniature style (owner dislikes it; do not use). OLD painted miniature style (owner dislikes it; do not use). OLD painted miniature style (owner dislikes it; do not use). OLD painted miniature style (owner dislikes it; do not use). Owner's painted couple at the sacred fire (bride in red/gold, groom in ivory sherwani), full-res cutout. The ONLY real couple image.",
+  "kb": 209
+ },
+ {
+  "url": "/mockup-assets/couple_depth.webp",
+  "w": 813,
+  "h": 1009,
+  "alpha": false,
+  "kind": "depth",
+  "desc": "OLD painted miniature style (owner dislikes it; do not use). OLD painted miniature style (owner dislikes it; do not use). OLD painted miniature style (owner dislikes it; do not use). OLD painted miniature style (owner dislikes it; do not use). OLD painted miniature style (owner dislikes it; do not use). OLD painted miniature style (owner dislikes it; do not use). OLD painted miniature style (owner dislikes it; do not use). Soft depth map of the couple silhouette (white = near), same size as couple_*.webp. Shared by all couple placeholders.",
+  "kb": 14
+ },
+ {
+  "url": "/mockup-assets/couple_haldi.webp",
+  "w": 813,
+  "h": 1009,
+  "alpha": true,
+  "kind": "couple-placeholder",
+  "desc": "OLD painted miniature style (owner dislikes it; do not use). OLD painted miniature style (owner dislikes it; do not use). OLD painted miniature style (owner dislikes it; do not use). OLD painted miniature style (owner dislikes it; do not use). OLD painted miniature style (owner dislikes it; do not use). OLD painted miniature style (owner dislikes it; do not use). OLD painted miniature style (owner dislikes it; do not use). Haldi/Pithi PLACEHOLDER: the Lagna couple graded turmeric-yellow.",
+  "kb": 216
+ },
+ {
+  "url": "/mockup-assets/couple_closing.webp",
+  "w": 813,
+  "h": 1009,
+  "alpha": true,
+  "kind": "couple-placeholder",
+  "desc": "OLD painted miniature style (owner dislikes it; do not use). OLD painted miniature style (owner dislikes it; do not use). OLD painted miniature style (owner dislikes it; do not use). OLD painted miniature style (owner dislikes it; do not use). OLD painted miniature style (owner dislikes it; do not use). OLD painted miniature style (owner dislikes it; do not use). OLD painted miniature style (owner dislikes it; do not use). Closing PLACEHOLDER: the Lagna couple in moonlit rose light.",
+  "kb": 191
+ },
+ {
+  "url": "/mockup-assets/mandap.webp",
+  "w": 744,
+  "h": 1141,
+  "alpha": true,
+  "kind": "cutout",
+  "desc": "Owner's painted rose-dome wedding mandap, full-res cutout.",
+  "kb": 266
+ },
+ {
+  "url": "/mockup-assets/mandap_depth.webp",
+  "w": 744,
+  "h": 1141,
+  "alpha": false,
+  "kind": "depth",
+  "desc": "Soft depth map of the mandap silhouette.",
+  "kb": 9
+ },
+ {
+  "url": "/mockup-assets/toran.webp",
+  "w": 1036,
+  "h": 520,
+  "alpha": true,
+  "kind": "cutout",
+  "desc": "Painted floral toran (garland) cutout for the top edge.",
+  "kb": 121
+ },
+ {
+  "url": "/mockup-assets/garden.webp",
+  "w": 1130,
+  "h": 618,
+  "alpha": true,
+  "kind": "cutout",
+  "desc": "Painted night garden strip with bonfires and lanterns (cutout, top transparent).",
+  "kb": 219
+ },
+ {
+  "url": "/mockup-assets/lake_valley.webp",
+  "w": 1376,
+  "h": 573,
+  "alpha": true,
+  "kind": "cutout",
+  "desc": "Painted lake valley with river (cutout, sky transparent).",
+  "kb": 139
+ },
+ {
+  "url": "/mockup-assets/mist_mountains.webp",
+  "w": 1376,
+  "h": 456,
+  "alpha": true,
+  "kind": "cutout",
+  "desc": "Painted misty mountain range (cutout, night graded).",
+  "kb": 45
+ },
+ {
+  "url": "/mockup-assets/flowers_left.webp",
+  "w": 520,
+  "h": 538,
+  "alpha": true,
+  "kind": "cutout",
+  "desc": "Painted flower wall for the left edge (cutout).",
+  "kb": 63
+ },
+ {
+  "url": "/mockup-assets/flowers_right.webp",
+  "w": 496,
+  "h": 650,
+  "alpha": true,
+  "kind": "cutout",
+  "desc": "Painted flower wall for the right edge (cutout).",
+  "kb": 57
+ },
+ {
+  "url": "/mockup-assets/sky_milkyway.webp",
+  "w": 780,
+  "h": 1640,
+  "alpha": true,
+  "kind": "cutout",
+  "desc": "Milky Way and stars on transparent (for night skies).",
+  "kb": 146
+ },
+ {
+  "url": "/mockup-assets/ganesh.webp",
+  "w": 400,
+  "h": 400,
+  "alpha": false,
+  "kind": "motif",
+  "desc": "Ganesh medallion (square, opaque).",
+  "kb": 45
+ },
+ {
+  "url": "/mockup-assets/prop_bell.webp",
+  "w": 179,
+  "h": 380,
+  "alpha": true,
+  "kind": "prop",
+  "desc": "Brass temple bell cutout.",
+  "kb": 20
+ },
+ {
+  "url": "/mockup-assets/prop_diya.webp",
+  "w": 161,
+  "h": 360,
+  "alpha": true,
+  "kind": "prop",
+  "desc": "Lit diya cutout.",
+  "kb": 15
+ },
+ {
+  "url": "/mockup-assets/prop_garland.webp",
+  "w": 78,
+  "h": 440,
+  "alpha": true,
+  "kind": "prop",
+  "desc": "Marigold garland strand cutout.",
+  "kb": 24
+ },
+ {
+  "url": "/mockup-assets/prop_lantern.webp",
+  "w": 116,
+  "h": 400,
+  "alpha": true,
+  "kind": "prop",
+  "desc": "Hanging lantern cutout.",
+  "kb": 16
+ },
+ {
+  "url": "/mockup-assets/surat_clock_tower.webp",
+  "w": 327,
+  "h": 406,
+  "alpha": true,
+  "kind": "landmark",
+  "desc": "Surat clock tower (small cutout).",
+  "kb": 24
+ },
+ {
+  "url": "/mockup-assets/surat_cable_bridge.webp",
+  "w": 520,
+  "h": 143,
+  "alpha": true,
+  "kind": "landmark",
+  "desc": "Surat cable bridge (small cutout).",
+  "kb": 22
+ },
+ {
+  "url": "/mockup-assets/surat_fort.webp",
+  "w": 462,
+  "h": 296,
+  "alpha": true,
+  "kind": "landmark",
+  "desc": "Surat fort (small cutout).",
+  "kb": 31
+ },
+ {
+  "url": "/mockup-assets/surat_temple.webp",
+  "w": 453,
+  "h": 337,
+  "alpha": true,
+  "kind": "landmark",
+  "desc": "Surat temple (small cutout).",
+  "kb": 37
+ },
+ {
+  "url": "/mockup-assets/scene_haldi.webp",
+  "w": 756,
+  "h": 1344,
+  "alpha": false,
+  "kind": "scene",
+  "desc": "Painted Haldi still life (full scene, portrait).",
+  "kb": 189
+ },
+ {
+  "url": "/mockup-assets/scene_sangeet.webp",
+  "w": 756,
+  "h": 1344,
+  "alpha": false,
+  "kind": "scene",
+  "desc": "Painted Sangeet night balcony with dhol (full scene, portrait).",
+  "kb": 163
+ },
+ {
+  "url": "/mockup-assets/scene_satak.webp",
+  "w": 756,
+  "h": 1344,
+  "alpha": false,
+  "kind": "scene",
+  "desc": "Painted Satak kalash and Ganesh puja (full scene, portrait).",
+  "kb": 224
+ },
+ {
+  "url": "/mockup-assets/scene_lagna.webp",
+  "w": 780,
+  "h": 1688,
+  "alpha": false,
+  "kind": "scene",
+  "desc": "Painted night mandap with couple (full scene, portrait).",
+  "kb": 259
+ },
+ {
+  "url": "/mockup-assets/scene_welcome_lake.webp",
+  "w": 768,
+  "h": 1376,
+  "alpha": false,
+  "kind": "scene",
+  "desc": "Painted Udaipur lake palace at sunset (full scene, portrait) - current welcome screen.",
+  "kb": 117
+ },
+ {
+  "url": "/mockup-assets/scene_twilight_lake.webp",
+  "w": 768,
+  "h": 1376,
+  "alpha": false,
+  "kind": "scene",
+  "desc": "Painted twilight lake with pergola and lanterns (full scene, portrait).",
+  "kb": 129
+ },
+ {
+  "url": "/mockup-assets/couple_s1_lagna.webp",
+  "w": 1220,
+  "h": 1514,
+  "alpha": true,
+  "kind": "couple",
+  "desc": "Owner's couple, style 1 (polished semi-realistic illustration), Lagna outfits. Real art.",
+  "kb": 247
+ },
+ {
+  "url": "/mockup-assets/couple_s1_depth.webp",
+  "w": 1220,
+  "h": 1514,
+  "alpha": false,
+  "kind": "depth",
+  "desc": "Depth map of the style-1 couple silhouette (white = near).",
+  "kb": 18
+ },
+ {
+  "url": "/mockup-assets/couple_s1_haldi.webp",
+  "w": 1220,
+  "h": 1514,
+  "alpha": true,
+  "kind": "couple-placeholder",
+  "desc": "PLACEHOLDER style 1: the Lagna couple with only the clothes recoloured for haldi (faces kept).",
+  "kb": 251
+ },
+ {
+  "url": "/mockup-assets/couple_s1_sangeet.webp",
+  "w": 1220,
+  "h": 1514,
+  "alpha": true,
+  "kind": "couple-placeholder",
+  "desc": "PLACEHOLDER style 1: the Lagna couple with only the clothes recoloured for sangeet (faces kept).",
+  "kb": 226
+ },
+ {
+  "url": "/mockup-assets/couple_s1_satak.webp",
+  "w": 1220,
+  "h": 1514,
+  "alpha": true,
+  "kind": "couple-placeholder",
+  "desc": "PLACEHOLDER style 1: the Lagna couple with only the clothes recoloured for satak (faces kept).",
+  "kb": 241
+ },
+ {
+  "url": "/mockup-assets/couple_s1_closing.webp",
+  "w": 1220,
+  "h": 1514,
+  "alpha": true,
+  "kind": "couple-placeholder",
+  "desc": "PLACEHOLDER style 1: the Lagna couple with only the clothes recoloured for closing (faces kept).",
+  "kb": 250
+ },
+ {
+  "url": "/mockup-assets/couple_s2_lagna.webp",
+  "w": 1220,
+  "h": 1514,
+  "alpha": true,
+  "kind": "couple",
+  "desc": "Owner's couple, style 2 (soft watercolour), Lagna outfits. Real art.",
+  "kb": 273
+ },
+ {
+  "url": "/mockup-assets/couple_s2_depth.webp",
+  "w": 1220,
+  "h": 1514,
+  "alpha": false,
+  "kind": "depth",
+  "desc": "Depth map of the style-2 couple silhouette (white = near).",
+  "kb": 16
+ },
+ {
+  "url": "/mockup-assets/couple_s2_haldi.webp",
+  "w": 1220,
+  "h": 1514,
+  "alpha": true,
+  "kind": "couple-placeholder",
+  "desc": "PLACEHOLDER style 2: the Lagna couple with only the clothes recoloured for haldi (faces kept).",
+  "kb": 270
+ },
+ {
+  "url": "/mockup-assets/couple_s2_sangeet.webp",
+  "w": 1220,
+  "h": 1514,
+  "alpha": true,
+  "kind": "couple-placeholder",
+  "desc": "PLACEHOLDER style 2: the Lagna couple with only the clothes recoloured for sangeet (faces kept).",
+  "kb": 252
+ },
+ {
+  "url": "/mockup-assets/couple_s2_satak.webp",
+  "w": 1220,
+  "h": 1514,
+  "alpha": true,
+  "kind": "couple-placeholder",
+  "desc": "PLACEHOLDER style 2: the Lagna couple with only the clothes recoloured for satak (faces kept).",
+  "kb": 269
+ },
+ {
+  "url": "/mockup-assets/couple_s2_closing.webp",
+  "w": 1220,
+  "h": 1514,
+  "alpha": true,
+  "kind": "couple-placeholder",
+  "desc": "PLACEHOLDER style 2: the Lagna couple with only the clothes recoloured for closing (faces kept).",
+  "kb": 276
+ },
+ {
+  "url": "/mockup-assets/couple_s3_lagna.webp",
+  "w": 1220,
+  "h": 1514,
+  "alpha": true,
+  "kind": "couple",
+  "desc": "Owner's couple, style 3 (photoreal), Lagna outfits. Real art.",
+  "kb": 314
+ },
+ {
+  "url": "/mockup-assets/couple_s3_depth.webp",
+  "w": 1220,
+  "h": 1514,
+  "alpha": false,
+  "kind": "depth",
+  "desc": "Depth map of the style-3 couple silhouette (white = near).",
+  "kb": 17
+ },
+ {
+  "url": "/mockup-assets/couple_s3_haldi.webp",
+  "w": 1220,
+  "h": 1514,
+  "alpha": true,
+  "kind": "couple-placeholder",
+  "desc": "PLACEHOLDER style 3: the Lagna couple with only the clothes recoloured for haldi (faces kept).",
+  "kb": 318
+ },
+ {
+  "url": "/mockup-assets/couple_s3_sangeet.webp",
+  "w": 1220,
+  "h": 1514,
+  "alpha": true,
+  "kind": "couple-placeholder",
+  "desc": "PLACEHOLDER style 3: the Lagna couple with only the clothes recoloured for sangeet (faces kept).",
+  "kb": 286
+ },
+ {
+  "url": "/mockup-assets/couple_s3_satak.webp",
+  "w": 1220,
+  "h": 1514,
+  "alpha": true,
+  "kind": "couple-placeholder",
+  "desc": "PLACEHOLDER style 3: the Lagna couple with only the clothes recoloured for satak (faces kept).",
+  "kb": 310
+ },
+ {
+  "url": "/mockup-assets/couple_s3_closing.webp",
+  "w": 1220,
+  "h": 1514,
+  "alpha": true,
+  "kind": "couple-placeholder",
+  "desc": "PLACEHOLDER style 3: the Lagna couple with only the clothes recoloured for closing (faces kept).",
+  "kb": 313
+ },
+ {
+  "url": "/mockup-assets/gallery/g01.webp",
+  "w": 960,
+  "h": 1200,
+  "alpha": false,
+  "kind": "gallery-placeholder",
+  "desc": "Placeholder photo: full-length couple, photoreal style, warm studio.",
+  "kb": 147
+ },
+ {
+  "url": "/mockup-assets/gallery/g02.webp",
+  "w": 960,
+  "h": 1200,
+  "alpha": false,
+  "kind": "gallery-placeholder",
+  "desc": "Placeholder photo: full-length couple, illustration style, blush studio.",
+  "kb": 110
+ },
+ {
+  "url": "/mockup-assets/gallery/g03.webp",
+  "w": 960,
+  "h": 1200,
+  "alpha": false,
+  "kind": "gallery-placeholder",
+  "desc": "Placeholder photo: close-up of both faces, photoreal.",
+  "kb": 189
+ },
+ {
+  "url": "/mockup-assets/gallery/g04.webp",
+  "w": 960,
+  "h": 1200,
+  "alpha": false,
+  "kind": "gallery-placeholder",
+  "desc": "Placeholder photo: joined hands and bangles, illustration style.",
+  "kb": 158
+ },
+ {
+  "url": "/mockup-assets/gallery/g05.webp",
+  "w": 960,
+  "h": 1200,
+  "alpha": false,
+  "kind": "gallery-placeholder",
+  "desc": "Placeholder photo: full-length couple, watercolour style, paper white.",
+  "kb": 134
+ },
+ {
+  "url": "/mockup-assets/gallery/g06.webp",
+  "w": 960,
+  "h": 1200,
+  "alpha": false,
+  "kind": "gallery-placeholder",
+  "desc": "Placeholder photo: the bride's veil and jewellery, photoreal.",
+  "kb": 157
+ },
+ {
+  "url": "/mockup-assets/gallery/g07.webp",
+  "w": 1200,
+  "h": 800,
+  "alpha": false,
+  "kind": "gallery-placeholder",
+  "desc": "Placeholder photo (landscape): full-length couple with space around, illustration style.",
+  "kb": 64
+ },
+ {
+  "url": "/mockup-assets/gallery/g08.webp",
+  "w": 1200,
+  "h": 800,
+  "alpha": false,
+  "kind": "gallery-placeholder",
+  "desc": "Placeholder photo (landscape): the groom's safa and smile, photoreal.",
+  "kb": 78
+ },
+ {
+  "url": "/mockup-assets/solo_s1_bride.webp",
+  "w": 760,
+  "h": 1514,
+  "alpha": true,
+  "kind": "solo",
+  "desc": "Style 1: the bride alone, split from the couple image for the introduction screens (760x1514); the joined hand is cut with a soft edge.",
+  "kb": 134
+ },
+ {
+  "url": "/mockup-assets/solo_s1_groom.webp",
+  "w": 760,
+  "h": 1514,
+  "alpha": true,
+  "kind": "solo",
+  "desc": "Style 1: the groom alone, split from the couple image for the introduction screens (760x1514); the joined hand is cut with a soft edge.",
+  "kb": 130
+ },
+ {
+  "url": "/mockup-assets/solo_s2_bride.webp",
+  "w": 760,
+  "h": 1514,
+  "alpha": true,
+  "kind": "solo",
+  "desc": "Style 2: the bride alone, split from the couple image for the introduction screens (760x1514); the joined hand is cut with a soft edge.",
+  "kb": 149
+ },
+ {
+  "url": "/mockup-assets/solo_s2_groom.webp",
+  "w": 760,
+  "h": 1514,
+  "alpha": true,
+  "kind": "solo",
+  "desc": "Style 2: the groom alone, split from the couple image for the introduction screens (760x1514); the joined hand is cut with a soft edge.",
+  "kb": 144
+ },
+ {
+  "url": "/mockup-assets/solo_s3_bride.webp",
+  "w": 760,
+  "h": 1514,
+  "alpha": true,
+  "kind": "solo",
+  "desc": "Style 3: the bride alone, split from the couple image for the introduction screens (760x1514); the joined hand is cut with a soft edge.",
+  "kb": 176
+ },
+ {
+  "url": "/mockup-assets/solo_s3_groom.webp",
+  "w": 760,
+  "h": 1514,
+  "alpha": true,
+  "kind": "solo",
+  "desc": "Style 3: the groom alone, split from the couple image for the introduction screens (760x1514); the joined hand is cut with a soft edge.",
+  "kb": 157
+ }
+]

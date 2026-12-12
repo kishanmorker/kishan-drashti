@@ -1,0 +1,2241 @@
+@import "tailwindcss";
+
+/* E · Dreamy ("Antarpat"): a portrait in a pastel sky. Tokens (spec 2.1-2.2). Pastels exist only as light;
+   text is jamun ink by day and pearl by night; kumkum is the one red. Two families: Anek (Gujarati, Hindi, Latin UI)
+   and Instrument Serif (whole Latin gloss lines and the English display voice). */
+@theme {
+  --color-shahi: #2a1e3c;
+  --color-shahi-2: #4e4064;
+  --color-moti: #fff8f1;
+  --color-moti-2: #d8d0f2;
+  --color-akash: #d6cff3;
+  --color-haldi: #f7d98a;
+  --color-raat: #2d2a63;
+  --color-kumkum: #c80e36;
+  --font-anek: "Anek Gujarati", "Anek Devanagari", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+}
+
+:root {
+  --ink: var(--color-shahi);
+  --ink-2: var(--color-shahi-2);
+  --gut: 24px;
+  --bar-top: calc(env(safe-area-inset-top, 0px) + 12px);
+  --title-top: calc(env(safe-area-inset-top, 0px) + 74px);
+  /* stage 2: denser tint, so the second ink keeps 5:1 on a pill even while a veil carries the other world behind it
+     (the contrast run found the bar's "En" at 4.35:1 mid-way through the lantern veil) */
+  --glass-day: rgba(255, 248, 241, 0.75);
+  --glass-night: rgba(45, 42, 99, 0.82);
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+@media (max-width: 380px) {
+  :root {
+    --gut: 20px;
+  }
+}
+
+@layer base {
+  html {
+    background: var(--color-akash);
+    overscroll-behavior-y: contain;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html[data-ink="night"] {
+    background: var(--color-raat);
+  }
+  body {
+    margin: 0;
+    font-family: var(--font-anek);
+    color: var(--ink);
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+  }
+  button {
+    font: inherit;
+    color: inherit;
+  }
+}
+html[data-phase="welcome"],
+html[data-phase="cover"] {
+  overflow: hidden;
+}
+html[data-phase="story"][data-snap="1"] {
+  scroll-snap-type: y proximity;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+[data-ink="night"] :focus-visible,
+[data-ink="night"]:focus-visible {
+  outline-color: var(--color-moti);
+}
+
+.skip {
+  position: fixed;
+  left: var(--gut);
+  top: var(--bar-top);
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 22px;
+  background: var(--color-moti);
+  color: var(--color-shahi);
+  font-size: 15px;
+  font-weight: 560;
+  transform: translateY(-200%);
+}
+.skip:focus-visible {
+  transform: none;
+}
+
+/* ---- type scale ------------------------------------------------------------------------------------------- */
+.t-names {
+  font-weight: 280;
+  font-stretch: 110%;
+  font-size: 52px;
+  line-height: 1.12;
+  margin: 0;
+}
+.t-conj {
+  font-size: 20px;
+  font-weight: 420;
+  font-stretch: 100%;
+  margin: 0 0.42em;
+  vertical-align: 0.42em;
+}
+.t-lead {
+  font-weight: 250;
+  font-stretch: 112%;
+  font-size: var(--fs, 88px);
+  line-height: 1.04;
+}
+.t-prefix {
+  font-size: 22px;
+  font-weight: 420;
+  font-stretch: 100%;
+  margin-right: 0.3em;
+  vertical-align: 0.9em;
+}
+.t-title {
+  font-weight: 280;
+  font-stretch: 110%;
+  font-size: var(--fs, 56px);
+  line-height: 1.12;
+  margin: 0;
+}
+.t-title > span {
+  display: inline;
+}
+.t-title[data-lines="2"] > span {
+  display: block;
+}
+.t-close {
+  font-weight: 280;
+  font-stretch: 110%;
+  font-size: var(--fs, 64px);
+  line-height: 1.12;
+  margin: 0;
+}
+.t-numeral {
+  font-weight: 200;
+  font-stretch: 100%;
+  font-size: 176px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.t-digits {
+  font-weight: 320;
+  font-size: 44px;
+  line-height: 1.12;
+  font-variant-numeric: tabular-nums;
+}
+.t-gloss {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 1.2;
+}
+.t-heading {
+  font-size: 26px;
+  font-weight: 380;
+  line-height: 1.4;
+}
+.t-body {
+  font-size: 18px;
+  font-weight: 430;
+  line-height: 1.6;
+}
+.t-fact {
+  font-weight: 560;
+}
+.t-small {
+  font-size: 15px;
+  font-weight: 480;
+  line-height: 1.5;
+}
+.ink-2 {
+  color: var(--ink-2);
+}
+.nowrap {
+  white-space: nowrap;
+}
+.kumkum {
+  color: var(--color-kumkum);
+}
+@media (max-width: 380px) {
+  .t-names {
+    font-size: 44px;
+  }
+  .t-conj {
+    font-size: 18px;
+  }
+  .t-close {
+    font-size: var(--fs, 56px);
+  }
+  .t-numeral {
+    font-size: 150px;
+  }
+  .t-digits {
+    font-size: 38px;
+  }
+  .t-gloss {
+    font-size: 20px;
+  }
+}
+
+/* a ceremony's subtitle under its title, in the page's own language */
+.t-sub {
+  font-size: 20px;
+  font-weight: 420;
+  line-height: 1.3;
+  color: var(--ink-2);
+  text-wrap: balance;
+  padding-inline: var(--gut);
+}
+/* by night the subtitle takes the full pearl ink: Moti-2 measured 3.0:1 under the Lagna title while the godhuli sky
+   was still falling into night (stage 2 contrast run) */
+.frame[data-ink="night"] .t-sub,
+.night .t-sub {
+  color: var(--color-moti);
+}
+html[lang="en"] .t-sub {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 22px;
+}
+.cover-date {
+  font-weight: 420;
+}
+
+/* English: the display voice is Instrument Serif Regular at 1.08x, the gloss becomes the Gujarati in Anek. */
+html[lang="en"] .t-names,
+html[lang="en"] .t-title,
+html[lang="en"] .t-close,
+html[lang="en"] .t-lead {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-stretch: 100%;
+  letter-spacing: -0.01em;
+  line-height: 0.98;
+}
+html[lang="en"] .t-names {
+  font-size: 56px;
+}
+html[lang="en"] .t-close {
+  font-size: calc(var(--fs, 64px) * 1.08);
+}
+html[lang="en"] .t-title {
+  font-size: calc(var(--fs, 56px) * 1.08);
+}
+html[lang="en"] .t-gloss:not([lang="en"]) {
+  font-family: var(--font-anek);
+  font-style: normal;
+  font-size: 20px;
+  font-weight: 380;
+}
+
+/* ---- frames: real HTML text over the stage, shown and hidden by the clock --------------------------------- */
+.frame {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  pointer-events: none;
+  color: var(--ink);
+  text-align: center;
+}
+.frame[data-ink="night"],
+.night {
+  --ink: var(--color-moti);
+  --ink-2: var(--color-moti-2);
+}
+.frame .ln {
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+  padding-block: 0.12em;
+}
+.frame[data-on="1"] .ln {
+  opacity: 1;
+  transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--i, 0) * 60ms);
+}
+.frame[data-on="1"] .hit {
+  pointer-events: auto;
+}
+.frame.masked {
+  opacity: 0;
+}
+.frame.masked[data-on="1"] {
+  opacity: 1;
+}
+.frame.masked[data-pending="1"] {
+  opacity: 0;
+}
+/* A CSS mask clips everything outside its element's border box. Display lines carry tall marks above their line
+   box (the i-matra's arch in પ્રિ / प्रि, the reph, ો), so the masked box gets room above and below; the clock
+   measures this same padded box, so the wipe geometry is unchanged. (QA: without it the bride's name read "પ્રેયા".) */
+.frame.masked > .mk {
+  padding-block: 48px 20px;
+  margin-block: -48px -20px;
+}
+.frame.masked[data-mask="in"] > .mk {
+  -webkit-mask-image: linear-gradient(var(--ang, 60deg), #000 calc(var(--mk, 0px) - 20px), transparent calc(var(--mk, 0px) + 20px));
+  mask-image: linear-gradient(var(--ang, 60deg), #000 calc(var(--mk, 0px) - 20px), transparent calc(var(--mk, 0px) + 20px));
+}
+.frame.masked[data-mask="out"] > .mk {
+  -webkit-mask-image: linear-gradient(var(--ang, 60deg), transparent calc(var(--mk, 0px) - 20px), #000 calc(var(--mk, 0px) + 20px));
+  mask-image: linear-gradient(var(--ang, 60deg), transparent calc(var(--mk, 0px) - 20px), #000 calc(var(--mk, 0px) + 20px));
+}
+.frame.masked .ln {
+  opacity: 1;
+  transition: none;
+}
+/* the rising lantern veil uncovers from the bottom up, which showed the English gloss alone under an empty sky for
+   a while (QA): the closing's gloss waits until the veil has passed and the title is whole */
+.frame[data-frame="closeTitle"] .t-gloss {
+  transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.frame[data-frame="closeTitle"][data-mask="in"] .t-gloss,
+.frame[data-frame="closeTitle"][data-pending="1"] .t-gloss {
+  opacity: 0;
+  transition-duration: 120ms;
+}
+html[data-phase="welcome"] .frame:not(.f-cover),
+html[data-phase="welcome"] [data-frame="coverMist"] {
+  visibility: hidden;
+}
+
+.col {
+  width: min(100% - 2 * var(--gut), 340px);
+  margin: 0 auto;
+}
+.col-wide {
+  width: min(100% - 2 * var(--gut), 380px);
+  margin: 0 auto;
+}
+.facts {
+  text-align: left;
+}
+.f-sky {
+  top: var(--title-top);
+}
+.f-bless {
+  top: 8.3svh;
+}
+.f-guest {
+  top: 12.3svh;
+}
+.f-names {
+  top: 13.25svh;
+}
+html[data-guest="1"] .f-names {
+  top: calc(13.25svh + 28px);
+}
+.f-mist,
+[data-mist] {
+  top: 78svh;
+}
+[data-mist="cover"],
+[data-mist="arrive"] {
+  top: calc(76svh + 24px);
+}
+.f-sky-fixed {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: var(--title-top);
+}
+
+/* the names lockup */
+.names {
+  display: inline-block;
+  visibility: hidden;
+}
+html[data-fonts="1"] .names {
+  visibility: visible;
+}
+
+/* intro name lockup and the trait notes */
+.lead-lockup {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  white-space: nowrap;
+}
+.traits {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding-top: 26px;
+}
+.trait {
+  margin: 0;
+  font-weight: 360;
+  line-height: 1.32;
+  text-wrap: balance;
+}
+.trait-light {
+  display: block;
+  width: 6px;
+  height: 6px;
+  margin: 12px 0;
+  padding: 0 !important;
+  border-radius: 50%;
+  background: var(--color-haldi);
+  box-shadow: 0 0 10px 3px rgba(247, 217, 138, 0.75);
+}
+@media (max-width: 380px) {
+  .trait {
+    font-size: 23px;
+  }
+}
+
+/* the intro credits: profession, story line, a diya point, hobbies */
+.credits {
+  display: grid;
+  justify-items: center;
+}
+.cr-role {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 330;
+  font-stretch: 106%;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+html[lang="en"] .cr-role {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-stretch: 100%;
+  font-size: 34px;
+}
+.cr-line {
+  margin: 8px 0 0;
+  font-size: 19px;
+  font-weight: 430;
+  line-height: 1.55;
+  text-wrap: balance;
+}
+.credits .trait-light {
+  margin: 14px 0 10px;
+}
+@media (max-width: 380px) {
+  .cr-role {
+    font-size: 28px;
+  }
+}
+
+/* the Mangalacharan's first light, with shubh and labh either side */
+.mangal-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  height: 104px;
+  margin-bottom: 28px;
+}
+.first-light {
+  position: relative;
+  display: block;
+  width: 104px;
+  height: 104px;
+  opacity: 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fffaf0 0%, #fff1c9 16%, rgba(247, 217, 138, 0.85) 30%, rgba(247, 199, 126, 0.35) 58%, rgba(247, 199, 126, 0) 100%);
+  will-change: opacity, transform;
+}
+.shloka p + p {
+  margin-top: 6px;
+}
+
+/* wow pass: the Mangalacharan fills its screen. The first light's rays descend through the shloka (scaleY from the
+   light, scrubbed by the clock) to a pool of light on the mist, where the kuldevi line rests; the shloka is set
+   larger and lighter, and each line appears as the light reaches it (--mg: the chapter's local position). The rays
+   paint once and only move as a layer; nothing runs at rest. */
+.frame.mangal {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 7svh);
+  display: flex;
+  flex-direction: column;
+}
+.frame.mangal .kuldevi {
+  margin: auto auto 0;
+}
+.frame.mangal .shloka p {
+  font-size: 30px;
+  font-weight: 330 !important;
+  line-height: 1.34;
+  letter-spacing: 0.005em;
+}
+.frame.mangal .shloka p + p {
+  margin-top: 8px;
+}
+html[lang="en"] .frame.mangal .shloka p {
+  font-size: 25px;
+}
+@media (max-width: 380px) {
+  .frame.mangal .shloka p {
+    font-size: 26px;
+  }
+  html[lang="en"] .frame.mangal .shloka p {
+    font-size: 22px;
+  }
+}
+.frame.mangal .shloka p:nth-child(1) {
+  --a: 13;
+}
+.frame.mangal .shloka p:nth-child(2) {
+  --a: 16;
+}
+.frame.mangal .shloka p:nth-child(3) {
+  --a: 19;
+}
+.frame.mangal .shloka p:nth-child(4) {
+  --a: 22;
+}
+.frame.mangal .kuldevi {
+  --a: 29;
+}
+.frame.mangal[data-on="1"] .shloka .ln,
+.frame.mangal[data-on="1"] .kuldevi.ln {
+  opacity: clamp(0, calc((var(--mg, 99) - var(--a, 0)) / 4), 1);
+  transition: none;
+}
+.rays {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 52px;
+  width: 150vw;
+  max-width: 1000px;
+  height: calc(84svh - 76px);
+  margin-left: max(-75vw, -500px);
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: 50% 0;
+  will-change: transform, opacity;
+  background:
+    radial-gradient(46% 15% at 50% 84%, rgba(255, 222, 160, 0.85), rgba(255, 226, 172, 0.4) 55%, rgba(255, 230, 180, 0) 100%),
+    radial-gradient(18% 34% at 50% 0, rgba(255, 224, 160, 0.55), rgba(255, 224, 160, 0) 100%),
+    conic-gradient(
+      from 156deg at 50% 0,
+      rgba(255, 214, 140, 0) 0deg,
+      rgba(255, 214, 140, 0.34) 3deg,
+      rgba(255, 214, 140, 0) 6deg,
+      rgba(255, 214, 140, 0) 7deg,
+      rgba(255, 218, 150, 0.5) 10.5deg,
+      rgba(255, 214, 140, 0) 14deg,
+      rgba(255, 214, 140, 0) 14.5deg,
+      rgba(255, 222, 158, 0.42) 17deg,
+      rgba(255, 214, 140, 0) 20deg,
+      rgba(255, 214, 140, 0) 20.5deg,
+      rgba(255, 226, 166, 0.62) 24deg,
+      rgba(255, 214, 140, 0) 27.5deg,
+      rgba(255, 214, 140, 0) 28deg,
+      rgba(255, 222, 158, 0.42) 31deg,
+      rgba(255, 214, 140, 0) 34deg,
+      rgba(255, 214, 140, 0) 34.5deg,
+      rgba(255, 218, 150, 0.5) 37.5deg,
+      rgba(255, 214, 140, 0) 41deg,
+      rgba(255, 214, 140, 0) 42deg,
+      rgba(255, 214, 140, 0.34) 45deg,
+      rgba(255, 214, 140, 0) 48deg,
+      rgba(255, 214, 140, 0) 360deg
+    );
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 10%, #000 74%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 10%, #000 74%, transparent 100%);
+}
+
+/* the Lagna evening: four lamps lit in turn */
+.lamps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  align-items: start;
+}
+.lamp {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  text-align: center;
+}
+.lamp-light {
+  width: 30px;
+  height: 30px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 260ms ease-out,
+    transform 260ms ease-out;
+  background: radial-gradient(closest-side, #fffaf0 0%, #ffe3a3 22%, rgba(247, 199, 126, 0.6) 46%, rgba(247, 199, 126, 0) 100%);
+}
+.lamp.is-main .lamp-light {
+  width: 44px;
+  height: 44px;
+  margin-top: -7px;
+  margin-bottom: 1px;
+}
+.frame[data-on="1"] .lamp-light {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(var(--i, 0) * 120ms);
+}
+
+/* the date mark: the two facts a guest needs first, set large on the mist at every ceremony's arrival */
+.datemark {
+  display: grid;
+  justify-items: center;
+  width: min(100% - 2 * var(--gut), 380px);
+  margin: 0 auto;
+}
+.dm-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+}
+.dm-day {
+  font-weight: 220;
+  font-stretch: 100%;
+  font-size: 96px;
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.dm-side {
+  display: grid;
+  text-align: left;
+}
+.dm-wd {
+  font-size: 26px;
+  font-weight: 420;
+  line-height: 1.25;
+}
+.dm-my {
+  font-size: 18px;
+  font-weight: 480;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.dm-time {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  column-gap: 10px;
+  margin: 2px 0 0;
+}
+.dm-clock {
+  font-size: 46px;
+  font-weight: 320;
+  line-height: 1.12;
+  font-variant-numeric: tabular-nums;
+}
+.dm-part {
+  font-size: 18px;
+  font-weight: 520;
+  color: var(--ink-2);
+}
+/* the details' date and time lead the list, one step above the venue */
+.t-when {
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.38;
+}
+@media (max-width: 380px) {
+  .dm-day {
+    font-size: 82px;
+  }
+  .dm-clock {
+    font-size: 40px;
+  }
+  .t-when {
+    font-size: 20px;
+  }
+}
+
+/* the families: a title card on the pearl while the solo becomes the couple, then each family under its person */
+.card-name {
+  margin: 0;
+  font-size: 44px;
+  font-weight: 280;
+  font-stretch: 110%;
+  line-height: 1.12;
+}
+html[lang="en"] .card-name {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-stretch: 100%;
+  font-size: 46px;
+}
+.f-card {
+  top: 44svh;
+  display: grid;
+  justify-items: center;
+  padding: 0 var(--gut);
+}
+.card-lights {
+  display: flex;
+  gap: 26px;
+  margin: 10px 0 12px;
+  padding: 0 !important;
+}
+.card-lights i {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-haldi);
+  box-shadow: 0 0 12px 4px rgba(247, 217, 138, 0.7);
+}
+.fam-left {
+  text-align: left;
+}
+.fam-right {
+  text-align: right;
+}
+.fam-name {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 300;
+  font-stretch: 108%;
+  line-height: 1.12;
+}
+html[lang="en"] .fam-name {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-stretch: 100%;
+  font-size: 44px;
+}
+.fam-prefix {
+  font-size: 20px;
+  font-weight: 420;
+  font-stretch: 100%;
+  margin-right: 0.35em;
+  vertical-align: 0.55em;
+  font-family: var(--font-anek);
+}
+@media (max-width: 380px) {
+  .fam-name {
+    font-size: 36px;
+  }
+}
+
+/* a bandhani swatch (haldi and kesar dots) and the recap keys */
+.swatch {
+  display: inline-grid;
+  grid-template-columns: repeat(3, 6px);
+  gap: 3px;
+  margin-right: 10px;
+  vertical-align: 2px;
+}
+.swatch i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+/* ---- tinted glass (controls only; no backdrop-filter anywhere) ---------------------------------------------- */
+.glass {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 560;
+  white-space: nowrap;
+  transition: transform 140ms ease-out;
+}
+.glass::before,
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  transition: opacity 300ms ease-in-out;
+}
+.glass::before {
+  background: var(--glass-day);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.45),
+    0 6px 22px rgba(195, 188, 235, 0.55);
+}
+.glass::after {
+  background: var(--glass-night);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 0 0 1px rgba(216, 208, 242, 0.22),
+    0 6px 22px rgba(215, 163, 207, 0.28);
+  opacity: 0;
+}
+[data-ink="night"] .glass::before,
+.glass.night::before {
+  opacity: 0;
+}
+[data-ink="night"] .glass::after,
+.glass.night::after {
+  opacity: 1;
+}
+.glass:active {
+  transform: scale(0.98);
+}
+.glass.kumkum-glass {
+  color: #fff;
+  min-height: 56px;
+  font-size: 18px;
+}
+.glass.kumkum-glass::before {
+  background: rgba(200, 14, 54, 0.9);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 220, 228, 0.55),
+    inset 0 0 0 1px rgba(255, 210, 220, 0.35),
+    0 8px 26px rgba(200, 14, 54, 0.28);
+  opacity: 1;
+}
+.glass.kumkum-glass::after {
+  opacity: 0;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+.chip {
+  min-height: 48px;
+  padding: 0 18px;
+}
+.textbtn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 560;
+  border-radius: 22px;
+}
+.textbtn:active {
+  transform: scale(0.98);
+}
+.icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+/* ---- the top bar ------------------------------------------------------------------------------------------ */
+header.bar {
+  position: fixed;
+  top: var(--bar-top);
+  left: var(--gut);
+  right: var(--gut);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 240ms ease-out;
+}
+header.bar[data-show="1"] {
+  opacity: 1;
+}
+header.bar[data-show="1"] > * {
+  pointer-events: auto;
+}
+header.bar[data-ink="night"] {
+  --ink: var(--color-moti);
+  --ink-2: var(--color-moti-2);
+}
+.bar .glass {
+  min-height: 44px;
+  height: 44px;
+  padding: 0 16px;
+}
+.seg {
+  padding: 0 4px !important;
+  gap: 0;
+}
+.seg button {
+  position: relative;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 560;
+  color: var(--ink-2);
+  border-radius: 22px;
+}
+.seg button[aria-checked="true"] {
+  color: var(--ink);
+}
+.seg button[aria-checked="true"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 7px;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: var(--color-haldi);
+  box-shadow: 0 0 8px 2px rgba(247, 217, 138, 0.8);
+}
+.cer-label {
+  display: none;
+}
+header[data-cer=""] .cer-label[data-cer=""],
+header:not([data-cer]) .cer-label[data-cer=""],
+header[data-cer="pithi"] .cer-label[data-cer="pithi"],
+header[data-cer="sangeet"] .cer-label[data-cer="sangeet"],
+header[data-cer="satak"] .cer-label[data-cer="satak"],
+header[data-cer="lagna"] .cer-label[data-cer="lagna"] {
+  display: inline;
+}
+.sound-pill {
+  width: 44px;
+  padding: 0 !important;
+}
+.sound-pill[aria-pressed="false"] .icon {
+  opacity: 0.55;
+}
+
+/* ---- the welcome (plain DOM, snapshot-safe: no masks, filters, shadows or pseudo-element visuals) ------------ */
+.bd {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100lvh;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.bd > * {
+  position: absolute;
+}
+.bd-couple,
+.pg-couple {
+  max-width: none;
+}
+.bd-sky {
+  inset: 0;
+}
+.bd-grain {
+  inset: 0;
+  background-image: var(--grain);
+  background-size: 128px 128px;
+  opacity: 0.03;
+}
+.bd-veil {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+/* the entrance: the veil lifts like a breath. It gathers and rises a little (the inhale), then drifts off along
+   the breeze with its crisp hem crossing the couple (the exhale), while the couple breathes in with it. Transform
+   only; the drifting copy is baked larger than the screen, so no canvas edge ever shows. */
+.bd-drift[data-unveil="1"] {
+  animation: e-unveil 1500ms cubic-bezier(0.45, 0, 0.2, 1) both;
+}
+.bd-couple[data-unveil="1"] {
+  animation: e-breath 1500ms cubic-bezier(0.37, 0, 0.25, 1) both;
+}
+@keyframes e-unveil {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  22% {
+    transform: translate(calc(var(--dx) * -0.01), calc(var(--dy) * -0.01 - 7px)) scale(1.014);
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(1.02);
+  }
+}
+@keyframes e-breath {
+  0% {
+    transform: scale(1);
+  }
+  34% {
+    transform: scale(1.012);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bd-drift[data-unveil="1"],
+  .bd-couple[data-unveil="1"] {
+    animation: none;
+  }
+}
+.bd-glow {
+  border-radius: 50%;
+  transition: opacity 1400ms cubic-bezier(0.45, 0, 0.2, 1);
+}
+.bd-mist {
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+.w-lang {
+  position: fixed;
+  top: var(--bar-top);
+  right: calc(var(--gut) - 8px);
+  z-index: 12;
+  display: flex;
+}
+.w-lang button {
+  position: relative;
+  min-width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 560;
+  color: var(--color-shahi-2);
+}
+.w-lang button[aria-checked="true"] {
+  color: var(--color-shahi);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+  text-decoration-color: #e8b54a;
+}
+/* A pool of kumkum light under the kept OpenButton. Its clear glass shows what lies behind it: on the pale mist its
+   white label held only 3.75:1 (QA, 12 Dec, measured on a text-hidden screenshot). Over this light the glass reads a
+   deeper kumkum. The button itself is untouched (plain DOM gradient, so the sweep's snapshot paints it too). */
+.w-pool {
+  position: fixed;
+  left: 50%;
+  top: calc(80svh - 22px);
+  z-index: 11;
+  width: min(330px, 82vw);
+  height: 104px;
+  transform: translateX(-50%);
+  /* stage 3: pearl light in the palette's own dawn (set inline), the button's label is dark ink now */
+  pointer-events: none;
+}
+/* the welcome's palette chooser: plain DOM (no glass pseudo-elements: the sweep's page painter copies this page) */
+.w-pal {
+  position: fixed;
+  top: var(--bar-top);
+  left: calc(var(--gut) - 8px);
+  z-index: 12;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 22px;
+  background: none;
+  cursor: pointer;
+}
+.w-pal .kodi i {
+  box-shadow: none;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+}
+html[data-guest="1"] .w-pool {
+  top: calc(80svh - 10px);
+}
+.w-open {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 80svh;
+  z-index: 12;
+  display: flex;
+  justify-content: center;
+}
+html[data-guest="1"] .w-open {
+  top: calc(80svh + 12px);
+}
+.w-sound {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: calc(80svh + 84px);
+  z-index: 12;
+  display: flex;
+  justify-content: center;
+}
+.w-sound button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: var(--color-shahi-2);
+  font-size: 15px;
+  font-weight: 560;
+}
+
+/* ---- the stage canvas ------------------------------------------------------------------------------------- */
+canvas.stage {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100lvh;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 240ms linear;
+}
+canvas.stage[data-show="1"] {
+  opacity: 1;
+}
+
+/* ---- the track -------------------------------------------------------------------------------------------- */
+main.track {
+  position: relative;
+  z-index: 5;
+  transition: opacity 260ms ease-out;
+}
+html[data-jump="1"] main.track {
+  opacity: 0;
+  transition: none;
+}
+main.track > section {
+  position: relative;
+}
+.snap {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  scroll-snap-align: start;
+  pointer-events: none;
+}
+.scroll-hint {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+  z-index: 11;
+  text-align: center;
+  color: var(--color-shahi-2);
+  font-size: 15px;
+  font-weight: 480;
+  opacity: 0;
+  transition: opacity 400ms ease-out;
+  pointer-events: none;
+}
+.scroll-hint[data-show="1"] {
+  opacity: 1;
+}
+
+/* the final block scrolls under the top bar: a fade in the new dawn's own sky colour keeps the pills clean */
+.topfade {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(env(safe-area-inset-top, 0px) + 100px);
+  z-index: 15;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 240ms ease-out;
+  background: linear-gradient(180deg, #c2bfeb 0%, #c2bfeb 62%, rgba(194, 191, 235, 0) 100%);
+}
+.topfade[data-on="1"] {
+  opacity: 1;
+}
+
+/* ---- slots (?slots=1 outlines the empty ones) --------------------------------------------------------------- */
+.slot {
+  position: fixed;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 260ms ease-out;
+}
+.slot[data-on="1"] {
+  opacity: 1;
+}
+.slot.outline {
+  outline: 1.5px dashed rgba(78, 64, 100, 0.7);
+  outline-offset: -2px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 6px;
+  font: 600 12px/1.2 system-ui, sans-serif;
+  color: #4e4064;
+}
+
+/* ---- gallery: a deck of light ------------------------------------------------------------------------------ */
+.deck {
+  position: relative;
+  will-change: transform, opacity;
+  opacity: 0;
+}
+/* ---- countdown: odometer digits in fixed cells (never a flip clock) ------------------------------------------ */
+.count {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin: 18px 0 8px;
+}
+.count-cell {
+  display: grid;
+  justify-items: center;
+  gap: 0;
+}
+.odo {
+  display: inline-flex;
+}
+.odo-digit {
+  position: relative;
+  display: inline-block;
+  height: 1.12em;
+  overflow: hidden;
+  width: var(--dw, 0.62em);
+}
+.odo-strip {
+  display: flex;
+  flex-direction: column;
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.odo-strip span {
+  display: block;
+  height: 1.12em;
+  text-align: center;
+}
+
+/* ---- the ceremony sheet ------------------------------------------------------------------------------------ */
+.sheet-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 39;
+  background: rgba(42, 30, 60, 0.3);
+  opacity: 0;
+  transition: opacity 300ms ease-out;
+}
+.sheet-scrim[data-open="1"] {
+  opacity: 1;
+}
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  max-height: 88svh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 28px 28px 0 0;
+  /* opaque: at 0.985 the frames behind bled through as ghost text under the sheet's own lines (QA) */
+  background: var(--sheet-day, #fff8f1);
+  color: var(--ink);
+  transform: translateY(104%);
+  visibility: hidden;
+  transition:
+    transform 300ms cubic-bezier(0.32, 0.72, 0, 1),
+    visibility 0s linear 300ms;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  box-shadow: 0 -8px 40px rgba(195, 188, 235, 0.55);
+}
+.sheet[data-open="1"] {
+  transform: none;
+  visibility: visible;
+  transition:
+    transform 420ms cubic-bezier(0.32, 0.72, 0, 1),
+    visibility 0s;
+}
+.sheet .lamp-light,
+.pages .lamp-light {
+  opacity: 1;
+  transform: none;
+}
+
+.sheet.night {
+  background: var(--color-raat);
+  box-shadow: 0 -8px 40px rgba(215, 163, 207, 0.25);
+}
+@media (min-width: 640px) {
+  .sheet {
+    left: calc(50% - 260px);
+    right: auto;
+    width: 520px;
+  }
+}
+.sheet-handle {
+  display: flex;
+  justify-content: center;
+  padding: 10px 0 4px;
+  touch-action: none;
+  cursor: grab;
+}
+.sheet-handle i {
+  width: 40px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--ink-2);
+  opacity: 0.5;
+}
+.sheet-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px var(--gut) 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.sheet-tabs button {
+  position: relative;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: 22px;
+  font-size: 15px;
+  font-weight: 560;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.sheet-tabs button[aria-selected="true"] {
+  color: var(--ink);
+}
+.sheet-tabs button[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: var(--color-haldi);
+  box-shadow: 0 0 8px 2px rgba(247, 217, 138, 0.8);
+}
+.sheet-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px var(--gut) 24px;
+}
+.sheet-close {
+  position: absolute;
+  right: calc(var(--gut) - 10px);
+  top: 6px;
+}
+
+/* ---- the final block --------------------------------------------------------------------------------------- */
+footer.final {
+  position: relative;
+  z-index: 10;
+  padding: 30px 0 calc(56px + env(safe-area-inset-bottom, 0px));
+  color: var(--color-shahi);
+  --ink: var(--color-shahi);
+  --ink-2: var(--color-shahi-2);
+}
+.fin-bless {
+  text-align: center;
+}
+.fin-bless-line {
+  font-size: 28px;
+  font-weight: 340;
+  line-height: 1.38;
+  text-wrap: balance;
+}
+html[lang="en"] .fin-bless-line {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 30px;
+  line-height: 1.22;
+}
+.agenda {
+  margin-top: 52px;
+}
+.fin-title {
+  margin: 0;
+  text-align: center;
+  font-size: 40px;
+  font-weight: 280;
+  font-stretch: 110%;
+  line-height: 1.15;
+}
+html[lang="en"] .fin-title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-stretch: 100%;
+  font-size: 44px;
+}
+.agenda-list {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.ag-row {
+  display: grid;
+  grid-template-columns: 68px 1fr;
+  align-items: center;
+  gap: 10px;
+  width: calc(100% + 24px);
+  min-height: 68px;
+  padding: 8px 12px;
+  margin: 0 -12px;
+  border: 0;
+  border-radius: 22px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink);
+  transition:
+    transform 140ms ease-out,
+    background-color 140ms ease-out;
+}
+.ag-row:active {
+  transform: scale(0.98);
+  background-color: rgba(195, 188, 235, 0.28);
+}
+.ag-date {
+  display: grid;
+  justify-items: center;
+}
+.ag-day {
+  font-size: 46px;
+  font-weight: 230;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.ag-key {
+  display: flex;
+  gap: 3px;
+  margin-top: 6px;
+}
+.ag-key i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+.ag-text {
+  display: grid;
+}
+.ag-title {
+  font-size: 20px;
+  font-weight: 560;
+  line-height: 1.3;
+}
+.ag-when {
+  font-size: 15px;
+  font-weight: 480;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.recap {
+  display: grid;
+  gap: 4px;
+  margin-top: 14px;
+}
+.recap-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 14px;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 12px;
+  margin: 0 -12px;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 140ms ease-out;
+}
+.recap-row:active {
+  transform: scale(0.98);
+}
+.recap-key {
+  display: grid;
+  grid-template-columns: repeat(2, 6px);
+  gap: 3px;
+  padding-top: 9px;
+}
+.recap-key i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.recap-key i:first-child {
+  grid-column: span 2;
+  justify-self: center;
+}
+.final-actions {
+  display: grid;
+  gap: 12px;
+  margin-top: 28px;
+}
+.final-actions .glass {
+  width: 100%;
+}
+.final-links {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 18px;
+}
+
+/* the recap's one-line instruction wraps in balanced lines (QA, 12 Dec: in Hindi a lone "करें" sat on its own line) */
+.fin-hint {
+  text-wrap: balance;
+}
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 28px);
+  z-index: 50;
+  /* its own width (QA, 12 Dec: shrink-to-fit from left 50% wrapped short confirmations onto two lines) */
+  width: max-content;
+  max-width: calc(100% - 2 * var(--gut));
+  padding: 12px 18px;
+  border-radius: 22px;
+  background: rgba(42, 30, 60, 0.9);
+  color: var(--color-moti);
+  font-size: 15px;
+  font-weight: 560;
+  text-align: center;
+  transform: translate(-50%, 12px);
+  opacity: 0;
+  transition:
+    opacity 200ms ease-out,
+    transform 200ms ease-out;
+  pointer-events: none;
+}
+.toast[data-show="1"] {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ---- desktop: the same stage, a 480 px text column ---------------------------------------------------------- */
+@media (min-width: 720px) {
+  .col,
+  .col-wide {
+    width: min(100% - 48px, 480px);
+  }
+  header.bar {
+    left: calc(50% - 240px);
+    right: calc(50% - 240px);
+  }
+}
+
+/* ---- Pages mode (reduced motion, no WebGL2, landscape): a calm paginated kankotri ------------------------- */
+.pages {
+  position: relative;
+  z-index: 5;
+}
+.pg {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  color: var(--ink);
+}
+.pg.night {
+  --ink: var(--color-moti);
+  --ink-2: var(--color-moti-2);
+}
+.pg-couple {
+  position: absolute;
+  pointer-events: none;
+}
+.pg-curtain {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.pg-content {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  min-height: inherit;
+  padding-top: var(--title-top);
+}
+.pg-sky {
+  padding: 0 var(--gut);
+}
+.pg-foot {
+  margin-top: auto;
+  padding: 72px 0 calc(40px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--mist-top) 0%, transparent) 0, var(--mist-top) 64px, var(--mist-bot) 100%);
+}
+.pg-foot-high {
+  padding-top: 80px;
+}
+.pg-intro-foot {
+  margin-top: 46svh;
+}
+.pg-center {
+  margin: auto 0;
+  padding: 24px 0 48px;
+}
+.pg-gallery {
+  padding: 8px 0 40px;
+}
+.pg-heading {
+  padding: 56px var(--gut) 12px;
+  text-align: center;
+  background: var(--color-akash);
+}
+.pg-final {
+  background: linear-gradient(180deg, #fdf0ee 0, #f8eaf2 100%);
+}
+/* the bar's band in Pages mode: the colour of the page under the pills, so text never runs through them (QA) */
+.pg-band {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 15;
+  height: calc(env(safe-area-inset-top, 0px) + 86px);
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--pg-band, #d6cff3) 0%, var(--pg-band, #d6cff3) 64%, transparent 100%);
+}
+
+/* ---- reduced motion: Pages mode is the designed resting state ---------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .frame .ln,
+  .frame[data-on="1"] .ln,
+  .glass,
+  .sheet,
+  .odo-strip {
+    transition-duration: 1ms !important;
+  }
+}
+
+/* ---- press states: every control answers the touch (the kept OpenButton keeps its own optics) ---------------- */
+.seg button,
+.w-lang button,
+.w-sound button,
+.sheet-tabs button,
+.textbtn {
+  transition:
+    transform 140ms ease-out,
+    color 140ms ease-out;
+}
+.seg button:active,
+.w-lang button:active,
+.w-sound button:active,
+.sheet-tabs button:active {
+  transform: scale(0.92);
+}
+.textbtn:active {
+  transform: scale(0.96);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ag-row,
+  .seg button,
+  .w-lang button,
+  .w-sound button,
+  .sheet-tabs button,
+  .textbtn {
+    transition-duration: 1ms;
+  }
+}
+
+/* ---- wow pass: two small delights that answer a touch (ui/delight.ts) ------------------------------------- */
+/* the RSVP's burst of pearl light and bandhani dots (kodi: four dots round an empty centre), under 700 ms */
+.burst {
+  position: fixed;
+  z-index: 70;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.burst i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  border-radius: 50%;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.burst .b-glow {
+  width: 22px;
+  height: 22px;
+  background: radial-gradient(closest-side, #fffdf8 0%, #fff6e2 28%, rgba(247, 217, 138, 0.55) 52%, rgba(247, 217, 138, 0) 100%);
+}
+.burst .b-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--c);
+  box-shadow: 0 0 7px 2px rgba(255, 236, 200, 0.85);
+}
+.burst .b-kodi {
+  width: 4px;
+  height: 4px;
+  background: transparent;
+  box-shadow:
+    4.5px 0 0 var(--c),
+    -4.5px 0 0 var(--c),
+    0 4.5px 0 var(--c),
+    0 -4.5px 0 var(--c);
+}
+/* the glow under a finger on the sky: shown only while touching, fades when it lifts */
+.touch-glow {
+  position: fixed;
+  left: -100px;
+  top: -100px;
+  z-index: 2;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 460ms ease-out;
+  background: radial-gradient(closest-side, rgba(255, 251, 242, 0.8) 0%, rgba(255, 228, 176, 0.56) 24%, rgba(250, 206, 150, 0.26) 56%, rgba(247, 200, 140, 0) 100%);
+  will-change: transform, opacity;
+}
+.touch-glow[data-on="1"] {
+  opacity: 1;
+  transition-duration: 160ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .touch-glow,
+  .burst {
+    display: none;
+  }
+}
+
+/* ---- stage 3: the phone scroll models (shared engine, ?mode=rest|swipe|story; free keeps everything above) ---- */
+/* the final block as screen pages: the closing (blessing under the couple), then the programme and the reply on one
+   page, or on two when they do not fit (story/scenes.ts measures it and sets data-fin) */
+html[data-sm="paged"] footer.final {
+  padding-bottom: 0;
+}
+html[data-sm="paged"] .fin-bless {
+  min-height: calc(44svh - 30px);
+}
+html[data-sm="paged"] .agenda {
+  margin-top: 0;
+}
+html[data-sm="paged"] footer.final[data-fin="1"] .fin-page,
+html[data-sm="paged"] footer.final[data-fin="2"] .agenda,
+html[data-sm="paged"] footer.final[data-fin="2"] .fin-reply {
+  box-sizing: border-box;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: calc(var(--title-top) + 4px);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 80px);
+}
+html[data-sm="paged"] footer.final[data-fin="2"] .fin-reply .final-actions {
+  margin-top: 0;
+}
+/* the last page is a large-viewport tall, so its rest is the same scroll position whether the address bar shows or
+   hides (its content is centred with room for the bar either way); it has no next arrow, so less room below */
+html[data-sm="paged"] footer.final[data-fin="1"] .fin-page,
+html[data-sm="paged"] footer.final[data-fin="2"] .fin-reply {
+  min-height: 100lvh;
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 24px);
+}
+html[data-sm="paged"] footer.final .final-links {
+  margin-top: 8px;
+}
+html[data-sm="paged"] footer.final .fin-reply > p:last-child {
+  margin-top: 10px !important;
+}
+/* story mode: the threads sit above the pills */
+html[data-scene-mode="story"] {
+  --bar-top: calc(env(safe-area-inset-top, 0px) + 18px);
+}
+
+.sc {
+  position: fixed;
+  inset: 0;
+  z-index: 18;
+  pointer-events: none;
+  color: var(--color-shahi);
+  --sc-ink: var(--color-shahi);
+  --sc-ink-2: var(--color-shahi-2);
+  --sc-dim: color-mix(in srgb, var(--color-shahi) 26%, transparent);
+}
+html[data-ink="night"] .sc {
+  color: var(--color-moti);
+  --sc-ink: var(--color-moti);
+  --sc-ink-2: var(--color-moti-2);
+  --sc-dim: color-mix(in srgb, var(--color-moti) 32%, transparent);
+}
+.sc > * {
+  pointer-events: auto;
+}
+
+/* the hint: thin type and a chevron that nudges three times, then rests */
+.sc .sc-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  color: var(--sc-ink-2);
+  font-size: 15px;
+  font-weight: 480;
+  line-height: 1.3;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 420ms ease-out,
+    transform 420ms ease-out;
+}
+.sc .sc-hint[data-show="1"] {
+  opacity: 1;
+  transform: none;
+}
+.sc-chev {
+  display: block;
+  width: 28px;
+  height: 28px;
+}
+.sc-chev .icon {
+  width: 28px;
+  height: 28px;
+}
+.sc-hint[data-show="1"] .sc-chev {
+  animation: sc-nudge 1700ms cubic-bezier(0.45, 0, 0.2, 1) 500ms 3;
+}
+@keyframes sc-nudge {
+  0%,
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+  45% {
+    transform: translateY(-7px);
+    opacity: 0.55;
+  }
+}
+/* story: a pearl point that breathes three times where a finger would tap */
+.sc-tap {
+  display: block;
+  width: 10px;
+  height: 10px;
+  margin-bottom: 10px;
+  border-radius: 50%;
+  background: var(--color-haldi);
+  box-shadow: 0 0 0 0 rgba(247, 217, 138, 0.7);
+}
+.sc-hint[data-show="1"] .sc-tap {
+  animation: sc-breathe 1700ms ease-out 500ms 3;
+}
+@keyframes sc-breathe {
+  0% {
+    box-shadow: 0 0 0 0 rgba(247, 217, 138, 0.75);
+  }
+  100% {
+    box-shadow: 0 0 0 16px rgba(247, 217, 138, 0);
+  }
+}
+
+/* the next arrow (and the story's play/pause): small pearl glass at the bottom right */
+.sc-dock {
+  position: absolute;
+  right: max(12px, env(safe-area-inset-right, 0px));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+  display: flex;
+  gap: 8px;
+  pointer-events: none;
+}
+.sc-dock > * {
+  pointer-events: auto;
+}
+.sc-btn.glass {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  color: var(--sc-ink);
+}
+.sc-btn .icon {
+  width: 22px;
+  height: 22px;
+}
+.sc-next {
+  transition:
+    opacity 240ms ease-out,
+    transform 140ms ease-out;
+}
+.sc-next[data-show="0"] {
+  opacity: 0;
+  pointer-events: none !important;
+}
+html[data-phase="welcome"] .sc,
+html[data-viewer="1"] .sc {
+  visibility: hidden;
+}
+
+/* the rail: a column of bandhani dots on the right edge, one per chapter; the current one a lit kodi */
+.sc-rail {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  /* a 44 px wide target, transparent; its dots keep to the gutter's outer edge */
+  width: 44px;
+  padding: 14px 0 14px 14px;
+  margin-top: -128px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 11px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: 15px 0 0 15px;
+}
+@media (min-width: 390px) {
+  .sc-rail {
+    padding-left: 8px;
+  }
+}
+.sc-rail i {
+  display: block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--sc-dim);
+  transition:
+    transform 300ms ease-out,
+    background-color 300ms ease-out;
+}
+.sc-rail i[data-on="1"] {
+  background: var(--color-kumkum);
+  transform: scale(1.75);
+  box-shadow: 0 0 0 1.5px rgba(255, 248, 241, 0.9), 0 0 9px 2px rgba(247, 217, 138, 0.8);
+}
+html[data-ink="night"] .sc-rail i[data-on="1"] {
+  background: var(--color-haldi);
+}
+.sc-rail:focus-visible {
+  outline-offset: -2px;
+}
+
+/* story: one thread of light per chapter at the very top */
+.sc-bars {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: calc(env(safe-area-inset-top, 0px) + 7px);
+  display: flex;
+  gap: 3px;
+  pointer-events: none;
+}
+.sc-bar {
+  position: relative;
+  flex: 1;
+  height: 2px;
+  border-radius: 1px;
+  overflow: hidden;
+  background: var(--sc-dim);
+}
+.sc-bar i {
+  position: absolute;
+  inset: 0;
+  border-radius: 1px;
+  background: var(--sc-ink);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+
+/* the chapter list: a small pearl sheet of names */
+.sc-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(42, 30, 60, 0.3);
+  animation: sc-fade 240ms ease-out;
+}
+.sc-list {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 86svh;
+  overflow: auto;
+  padding: 10px var(--gut) calc(env(safe-area-inset-bottom, 0px) + 18px);
+  border-radius: 28px 28px 0 0;
+  background: var(--sheet-day, #fff8f1);
+  color: var(--color-shahi);
+  box-shadow: 0 -8px 40px rgba(195, 188, 235, 0.55);
+  animation: sc-rise 380ms cubic-bezier(0.32, 0.72, 0, 1);
+  --ink: var(--color-shahi);
+  --ink-2: var(--color-shahi-2);
+}
+@keyframes sc-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sc-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+.sc-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+}
+.sc-list-h {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 340;
+  font-stretch: 106%;
+}
+html[lang="en"] .sc-list-h {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-stretch: 100%;
+  font-size: 28px;
+}
+.sc-close {
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: var(--color-shahi);
+}
+.sc-close .icon {
+  width: 22px;
+  height: 22px;
+}
+.sc-list-ol {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 12px;
+}
+.sc-list-ol button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+  color: var(--color-shahi);
+  font-size: 17px;
+  font-weight: 440;
+  line-height: 1.25;
+}
+.sc-list-ol button i {
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(42, 30, 60, 0.3);
+}
+.sc-list-ol button[aria-current="true"] {
+  font-weight: 600;
+}
+.sc-list-ol button[aria-current="true"] i {
+  width: 7px;
+  height: 7px;
+  background: var(--color-kumkum);
+  box-shadow: 0 0 8px 2px rgba(247, 217, 138, 0.8);
+}
+.sc-list-ol button:active {
+  transform: scale(0.98);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sc-hint[data-show="1"] .sc-chev,
+  .sc-hint[data-show="1"] .sc-tap,
+  .sc-list,
+  .sc-scrim {
+    animation: none;
+  }
+}
+
+/* ---- stage 3: the palette chooser ------------------------------------------------------------------------------ */
+.pal-pill {
+  width: 44px;
+  padding: 0 !important;
+}
+/* a kodi: four dots of the palette's own colours round an empty centre (bandhani, never a drawn object) */
+.kodi {
+  position: relative;
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+.kodi i {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7);
+}
+.kodi i:nth-child(1) {
+  left: 6px;
+  top: 0;
+}
+.kodi i:nth-child(2) {
+  left: 12px;
+  top: 6px;
+}
+.kodi i:nth-child(3) {
+  left: 6px;
+  top: 12px;
+}
+.kodi i:nth-child(4) {
+  left: 0;
+  top: 6px;
+}
+[data-ink="night"] .kodi i {
+  box-shadow: 0 0 0 1px rgba(255, 248, 241, 0.45);
+}
+.pal {
+  position: fixed;
+  inset: 0;
+  z-index: 46;
+}
+.pal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 12px;
+  margin-top: 6px;
+}
+.pal-opt {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  min-height: 72px;
+  padding: 8px;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+  color: var(--color-shahi);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-shahi) 12%, transparent);
+  transition: transform 140ms ease-out;
+}
+.pal-opt[aria-checked="true"] {
+  box-shadow:
+    inset 0 0 0 2px var(--color-shahi),
+    0 4px 16px color-mix(in srgb, var(--color-shahi) 12%, transparent);
+}
+.pal-opt:active {
+  transform: scale(0.98);
+}
+.pal-chip {
+  display: block;
+  height: 30px;
+  border-radius: 11px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+}
+.pal-name {
+  font-size: 16px;
+  font-weight: 480;
+  line-height: 1.25;
+}
+.pal-opt[aria-checked="true"] .pal-name {
+  font-weight: 620;
+}
+html[lang="en"] .pal-name {
+  font-size: 15px;
+}
+
+/* stage 3: four controls in the bar (the palette kodi joined them): on narrow phones the bar takes more of the width,
+   the ceremonies pill is a little tighter, and no control ever shrinks under 44 px */
+header.bar > * {
+  flex-shrink: 0;
+}
+@media (max-width: 400px) {
+  header.bar {
+    left: 10px;
+    right: 10px;
+    gap: 4px;
+  }
+  header.bar > button.glass:not(.sound-pill):not(.pal-pill) {
+    padding: 0 12px;
+    font-size: 14px;
+  }
+  header.bar .seg {
+    padding: 0 2px !important;
+  }
+}

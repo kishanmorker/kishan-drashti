@@ -1,0 +1,1666 @@
+@import "tailwindcss" source(none);
+@source "./";
+@source "../_shared/";
+@source "../../src/components/liquid-glass/";
+
+/* B · Cinematic, "Agni-rekha": a lamp-lit night film. One family (Anek) in two voices; kohl-indigo night, brass light,
+   sandal-ivory text. Black (Parda) only for the matte band and the jump-cut bars. Unlayered rules here win over
+   Tailwind's layers, so specificity stays flat: one class per rule, state via data attributes. */
+
+:root {
+  --kajal: #15163a;
+  --raat: #120f2c;
+  --pittal: #f2b854;
+  --kumkum: #a3162f;
+  --chandan: #f4e6cc;
+  --chandan-dim: #cdbfa8;
+  --dhummas: #56658c;
+  --parda: #000000;
+  --arrive: cubic-bezier(0.22, 1, 0.36, 1);
+  --shut: cubic-bezier(0.65, 0, 0.35, 1);
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --band: calc(52px + var(--safe-t));
+  --m: 24px;
+  --gap: 8px;
+  --col: min(100% - 48px, 378px);
+  /* the film's column: the full width on phones, a centred 480px column on wider screens (set exactly from geo.ts) */
+  --colw: min(100vw, 480px);
+  --colx: calc((100vw - var(--colw)) / 2);
+  color-scheme: dark;
+}
+
+@media (max-width: 379.98px), (max-height: 759.98px) {
+  :root {
+    --m: 20px;
+    --gap: 6px;
+    --col: min(100% - 40px, 378px);
+  }
+}
+
+html {
+  background: var(--kajal);
+  color: var(--chandan);
+  font-family: 'Anek Gujarati', 'Anek Devanagari', system-ui, sans-serif;
+  font-weight: 400;
+  font-stretch: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: var(--band);
+  -webkit-tap-highlight-color: transparent;
+}
+html[lang='hi'] {
+  font-family: 'Anek Devanagari', 'Anek Gujarati', system-ui, sans-serif;
+}
+html.snap {
+  scroll-snap-type: y proximity;
+}
+html.qa-nosnap {
+  scroll-snap-type: none;
+}
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: var(--kajal);
+  overflow-x: clip;
+}
+/* wider screens: black pillars either side of the column (the matte), the picture stays phone-shaped */
+@media (min-width: 481px) {
+  html,
+  body {
+    background: var(--parda);
+  }
+  .stills {
+    background: var(--kajal);
+  }
+}
+::selection {
+  background: rgba(242, 184, 84, 0.35);
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--pittal);
+  outline-offset: 3px;
+}
+
+/* ---- type: three body sizes (S, M, L), the 24 / 36 / 48 steps, and the poster voice ------------------------------- */
+.t-l {
+  font-size: 21px;
+  line-height: 1.3;
+}
+.t-m {
+  font-size: 18px;
+  line-height: 1.5;
+}
+.t-s {
+  font-size: 16px;
+  line-height: 1.45;
+}
+.t-24 {
+  font-size: 24px;
+  line-height: 1.3;
+}
+.t-36 {
+  font-size: 36px;
+  line-height: 1.2;
+  font-weight: 600;
+  font-stretch: 87.5%;
+}
+.t-48,
+.poster-voice {
+  font-size: 48px;
+  line-height: 1;
+  font-weight: 780;
+  font-stretch: 87.5%;
+}
+.w3 {
+  font-weight: 300;
+}
+.w5 {
+  font-weight: 500;
+}
+.w6 {
+  font-weight: 600;
+}
+.c-p {
+  color: var(--pittal);
+}
+.c-d {
+  color: var(--chandan-dim);
+}
+.cond {
+  font-stretch: 87.5%;
+}
+.sr {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- controls ------------------------------------------------------------------------------------------------------ */
+.seg {
+  display: inline-flex;
+  align-items: stretch;
+}
+.seg-btn {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: var(--chandan-dim);
+  font-size: 16px;
+  line-height: 1;
+  position: relative;
+  transition: transform 0.2s var(--arrive);
+}
+.seg-btn[aria-checked='true'] {
+  color: var(--chandan);
+}
+.seg-btn[aria-checked='true']::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 8px;
+  height: 2px;
+  background: var(--pittal);
+}
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  display: inline-grid;
+  place-items: center;
+  color: var(--pittal);
+  transition: transform 0.2s var(--arrive);
+}
+.icon-btn svg {
+  width: 22px;
+  height: 22px;
+}
+.press:active,
+.seg-btn:active,
+.icon-btn:active {
+  transform: scale(0.97);
+  transition-duration: 0.14s;
+}
+
+.btn {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid rgba(242, 184, 84, 0.7);
+  border-radius: 999px;
+  background: none;
+  color: var(--chandan);
+  font-size: 16px;
+  line-height: 1.2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transition: transform 0.2s var(--arrive);
+}
+.btn:active {
+  transform: scale(0.97);
+  transition-duration: 0.14s;
+}
+.btn-rsvp {
+  position: relative;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 20px;
+  border: 1px solid var(--pittal);
+  border-radius: 4px;
+  background: var(--kumkum);
+  color: var(--chandan);
+  font-size: 18px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  transition: transform 0.2s var(--arrive);
+}
+.btn-rsvp:focus-visible {
+  outline-color: var(--chandan);
+}
+.btn-rsvp:active {
+  transform: scale(0.97);
+  transition-duration: 0.14s;
+}
+/* the reply's celebration: brass embers rise off the button (transform + opacity only; removed after 720 ms) */
+.burst {
+  position: fixed;
+  z-index: 12;
+  pointer-events: none;
+}
+.burst i {
+  position: absolute;
+  left: var(--x);
+  top: 18%;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff8e6 0 16%, #ffd27a 30%, rgba(242, 184, 84, 0.55) 46%, rgba(242, 184, 84, 0) 70%);
+  opacity: 0;
+  animation:
+    ember-rise var(--d) var(--arrive) var(--w) both,
+    ember-fade var(--d) linear var(--w) both;
+}
+@keyframes ember-rise {
+  from {
+    transform: translate3d(0, 0, 0) scale(var(--s));
+  }
+  to {
+    transform: translate3d(var(--dx), var(--dy), 0) scale(calc(var(--s) * 0.3));
+  }
+}
+@keyframes ember-fade {
+  0% {
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---- welcome (dom-snapshot-safe: backgrounds, gradients, text, images, canvases only) ------------------------------- */
+.welcome {
+  position: fixed;
+  top: 0;
+  left: var(--colx);
+  width: var(--colw);
+  height: 100lvh;
+  overflow: hidden;
+  background:
+    radial-gradient(40% 30% at 50% 60%, rgba(242, 184, 84, 0.24), rgba(242, 184, 84, 0)),
+    linear-gradient(180deg, #15163a 0%, #1e1c4a 45%, #2a1f45 62%, #120f2c 78%);
+}
+.w-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--colw);
+  height: 100lvh;
+}
+.w-top {
+  position: absolute;
+  top: var(--safe-t);
+  left: 0;
+  right: 0;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px;
+}
+.w-sound {
+  height: 44px;
+  padding: 0 8px 0 12px;
+  border: 0;
+  background: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--chandan-dim);
+  font-size: 16px;
+}
+.w-knob {
+  width: 30px;
+  height: 18px;
+  border-radius: 9px;
+  border: 1px solid rgba(242, 184, 84, 0.75);
+  display: inline-flex;
+  align-items: center;
+  padding: 0 3px;
+}
+.w-knob span {
+  width: 10px;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--dhummas);
+  transition: transform 0.2s var(--arrive);
+}
+.w-sound[aria-checked='true'] {
+  color: var(--chandan);
+}
+.w-sound[aria-checked='true'] .w-knob span {
+  background: var(--pittal);
+  transform: translateX(12px);
+}
+.toran {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  display: block;
+}
+.w-toran {
+  top: var(--band);
+  opacity: 0.3;
+  color: var(--pittal);
+}
+.w-deity {
+  position: absolute;
+  top: calc(var(--band) + 8px);
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: var(--pittal);
+}
+.w-guest {
+  position: absolute;
+  top: calc(var(--band) + 38px);
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: var(--chandan-dim);
+}
+/* the kept button as the poster's ticket: centred in the billing zone just above the release-date line, in the thumb's
+   reach, clear of the faces and the joined hands; the label takes the poster voice (Anek condensed) */
+.w-open {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  bottom: calc(24px + var(--safe-b) + 27px + 14px);
+  display: flex;
+  justify-content: center;
+  font-stretch: 87.5%;
+}
+.w-foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(24px + var(--safe-b));
+  text-align: center;
+  color: var(--chandan);
+}
+
+/* ---- film chrome: the matte band, the toran rail, the picker --------------------------------------------------------- */
+.band {
+  position: fixed;
+  top: 0;
+  left: var(--colx);
+  right: var(--colx);
+  z-index: 8;
+  height: var(--band);
+  padding: var(--safe-t) 4px 0 4px;
+  background: var(--parda);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.band-sp {
+  flex: 1;
+}
+.picker-btn {
+  height: 44px;
+  padding: 0 8px 0 12px;
+  border: 0;
+  background: none;
+  color: var(--chandan);
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: transform 0.2s var(--arrive);
+}
+.picker-btn svg {
+  width: 14px;
+  height: 14px;
+  color: var(--pittal);
+  transition: transform 0.18s var(--arrive);
+}
+.picker-btn[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.rail {
+  top: 100%;
+}
+.rail-track {
+  color: rgba(86, 101, 140, 0.35);
+}
+.rail-fill {
+  color: rgba(242, 184, 84, 0.7);
+  clip-path: inset(0 calc((1 - var(--rail, 0)) * 100%) 0 0);
+}
+.menu {
+  position: fixed;
+  inset: auto;
+  top: var(--band);
+  left: calc(var(--colx) + 4px);
+  margin: 0;
+  padding: 8px 0 10px;
+  width: min(var(--colw) - 8px, 360px);
+  border: 0;
+  background: var(--parda);
+  color: var(--chandan);
+  opacity: 0;
+  transform: translateY(-8px);
+  transition:
+    opacity 0.14s var(--shut),
+    transform 0.14s var(--shut),
+    display 0.14s allow-discrete,
+    overlay 0.14s allow-discrete;
+}
+.menu:popover-open {
+  opacity: 1;
+  transform: none;
+  transition-duration: 0.18s;
+  transition-timing-function: var(--arrive);
+}
+@starting-style {
+  .menu:popover-open {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+.menu-item {
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 16px;
+  border: 0;
+  background: none;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.menu-item:active {
+  background: rgba(242, 184, 84, 0.08);
+}
+
+/* ---- the stage ------------------------------------------------------------------------------------------------------ */
+.film {
+  position: relative;
+}
+.stage,
+.poster-cv {
+  position: fixed;
+  left: var(--colx);
+  top: 0;
+  width: var(--colw);
+  height: 100lvh;
+  display: block;
+}
+.stage {
+  z-index: 0;
+  opacity: 0;
+}
+.stage[data-live='1'] {
+  opacity: 1;
+}
+.poster-cv {
+  z-index: 1;
+  background: var(--kajal);
+}
+.film[data-stage='live'] .poster-cv {
+  display: none;
+}
+.track {
+  position: relative;
+  width: var(--colw);
+  margin: 0 auto;
+}
+.stills {
+  width: var(--colw);
+  margin: 0 auto;
+}
+.beat {
+  position: relative;
+}
+.snapm {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 0;
+  scroll-snap-align: start;
+}
+.film.dip .frame {
+  opacity: 0 !important;
+  transition: opacity 0.16s linear !important;
+}
+
+/* fixed text frames: supers wipe on left to right when a shot settles (in 280 ms, +30 ms a line; out 160 ms) */
+.frame {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: var(--colx);
+  right: var(--colx);
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0s linear 0.16s;
+}
+.frame[data-on='1'] {
+  opacity: 1;
+  transition-delay: 0s;
+}
+.frame[data-on='1'][data-ready='1'] .act {
+  pointer-events: auto;
+}
+.ln {
+  clip-path: inset(-0.4em 100% -0.4em -0.3em);
+  transition: clip-path 0.16s var(--shut);
+}
+.frame[data-on='1'] .ln {
+  clip-path: inset(-0.4em -0.3em -0.4em -0.3em);
+  transition: clip-path 0.28s var(--arrive) calc(var(--i, 0) * 30ms);
+}
+
+.deity {
+  position: absolute;
+  top: calc(var(--band) + 8px);
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: var(--pittal);
+}
+.foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(24px + var(--safe-b));
+  text-align: center;
+}
+
+/* Mangalacharan: the shloka lit word by word (--p on the block, --i per word) */
+.shloka {
+  position: absolute;
+  top: calc(var(--band) + 40px + var(--accent-h, 0px));
+  left: var(--m);
+  right: var(--m);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  font-size: 21px;
+  line-height: 1.8;
+  font-weight: 300;
+  font-stretch: 112.5%;
+  text-align: center;
+}
+.padas {
+  grid-column: 2;
+}
+.pada {
+  display: block;
+  white-space: nowrap;
+}
+.wd {
+  opacity: clamp(0.15, calc(0.15 + (var(--p, 0) * var(--n, 1) - var(--i, 0)) * 0.85), 1);
+}
+.shubh,
+.labh {
+  position: absolute;
+  top: calc(var(--band) + 40px + var(--accent-h, 0px) + 76px - 13px);
+  color: var(--pittal);
+}
+.shubh {
+  left: var(--m);
+}
+.labh {
+  right: var(--m);
+}
+.mangal-b {
+  position: absolute;
+  top: calc(var(--band) + 40px + var(--accent-h, 0px) + 172px);
+  left: var(--m);
+  right: var(--m);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+.chau {
+  width: 13px;
+  height: 13px;
+  position: relative;
+  display: block;
+  background:
+    radial-gradient(circle at 50% 1.5px, var(--pittal) 1.5px, transparent 1.7px),
+    radial-gradient(circle at 50% 11.5px, var(--pittal) 1.5px, transparent 1.7px),
+    radial-gradient(circle at 1.5px 50%, var(--pittal) 1.5px, transparent 1.7px),
+    radial-gradient(circle at 11.5px 50%, var(--pittal) 1.5px, transparent 1.7px);
+}
+.accent-ganesh {
+  position: absolute;
+  top: calc(var(--band) + 12px);
+  left: 50%;
+  height: 16svh;
+  width: auto;
+  translate: -50% 0;
+}
+
+/* intertitle on black, above the bars */
+.intertitle {
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 0 var(--m);
+}
+
+/* character cards: the column on the figure's shadow side; traits as subtitles at the bottom */
+.col {
+  position: absolute;
+  top: 30.7svh;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+.col-groom {
+  left: var(--m);
+  width: calc(var(--colw) * 0.51 - var(--m));
+}
+.col-bride {
+  left: calc(var(--colw) * 0.502);
+  right: var(--m);
+}
+@media (max-width: 379.98px), (max-height: 759.98px) {
+  .col-groom {
+    width: calc(var(--colw) * 0.525 - var(--m));
+  }
+  .col-bride {
+    left: calc(var(--colw) * 0.486);
+  }
+}
+.col .prof {
+  margin-bottom: 8px;
+}
+.col .logline {
+  margin-bottom: 22px;
+}
+.col .fam > * + * {
+  margin-top: 2px;
+}
+.col .hob {
+  margin-top: 6px;
+}
+.col .hob li + li {
+  margin-top: 6px;
+}
+.subs {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(24px + var(--safe-b));
+  margin: 0 auto;
+  width: var(--col);
+  text-align: center;
+}
+
+/* the billing block: bottom-anchored, centred, built bottom-up */
+.billing {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(18px + var(--safe-b));
+  margin: 0 auto;
+  width: var(--col);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.billing > .sub {
+  margin-bottom: 4px;
+}
+/* no one-word widows (e.g. a lone `છે.` under the closing blessing) */
+.billing .ln,
+.subs p,
+.kids .msg,
+.intertitle h2 {
+  text-wrap: balance;
+}
+.col .ln,
+.rc-row p,
+.cr-names li {
+  text-wrap: pretty;
+}
+.billing > .venue {
+  margin-top: 6px;
+}
+.billing > .dress {
+  margin-top: 4px;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+}
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+.swatches {
+  display: inline-flex;
+  gap: 5px;
+  translate: 0 -1px;
+}
+.swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* countdown: four columns of thin digits that roll (a ૦-૯ strip per digit) */
+.countdown {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  margin-top: 14px;
+}
+.cd-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.cd-num {
+  display: flex;
+  font-size: 48px;
+  line-height: 1;
+  font-weight: 300;
+  font-stretch: 87.5%;
+  color: var(--chandan);
+}
+.dg {
+  display: block;
+  width: 0.62em;
+  height: 1.1em;
+  overflow: hidden;
+  text-align: center;
+}
+.strip {
+  display: block;
+  transform: translateY(calc(var(--d, 0) * -1.1em));
+  transition: transform 0.24s var(--arrive);
+}
+.strip > span {
+  display: block;
+  height: 1.1em;
+  line-height: 1.1em;
+}
+.cd-msg {
+  margin-top: 12px;
+}
+
+/* the Lagna programme: time (fixed column, right-aligned), label; a lamp per row */
+.programme {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(40px + var(--safe-b));
+  margin: 0 auto;
+  width: min(100% - 48px, 320px);
+}
+.prog-row {
+  display: grid;
+  grid-template-columns: 14px 112px 1fr;
+  align-items: center;
+  column-gap: 14px;
+  min-height: 44px;
+}
+.prog-row .tm {
+  text-align: right;
+  color: var(--pittal);
+}
+.lamp {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  justify-self: center;
+  background: #ffb25c;
+  opacity: clamp(0.18, calc(0.18 + (var(--lamps, 0) * 4 - var(--i, 0)) * 0.82), 1);
+  box-shadow: 0 0 10px 2px rgba(255, 178, 92, 0.55);
+}
+.prog-row.main .lamp {
+  width: 11px;
+  height: 11px;
+  box-shadow: 0 0 16px 5px rgba(255, 178, 92, 0.7);
+}
+/* the row's wipe keeps room for the lamp's glow (a plain line inset would cut the glow into a box) */
+.film .prog-row.ln {
+  clip-path: inset(-1em 100% -1em -2em);
+}
+.film .frame[data-on='1'] .prog-row.ln {
+  clip-path: inset(-1em -0.3em -1em -2em);
+}
+.prog-row.main .lb {
+  font-weight: 600;
+}
+
+/* closing */
+.closing-b {
+  gap: 0;
+}
+.closing-b .bless {
+  margin-bottom: 8px;
+}
+.closing-b .rsvp-wrap {
+  width: 100%;
+  margin-top: 18px;
+}
+.closing-b .share {
+  margin-top: 12px;
+}
+
+/* letterbox bars (transform only) and the time card in the bottom bar */
+.bars {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: var(--colx);
+  right: var(--colx);
+  z-index: 5;
+  pointer-events: none;
+  overflow: hidden;
+}
+.bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(100lvh + 40px);
+  background: var(--parda);
+  will-change: transform;
+}
+.bar-top {
+  transform: translate3d(0, calc(-100lvh - 40px), 0);
+}
+.bar-bot {
+  transform: translate3d(0, 100lvh, 0);
+}
+.tc {
+  position: absolute;
+  top: 104px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0s linear 0.16s;
+}
+.tc[data-on='1'] {
+  opacity: 1;
+  transition-delay: 0s;
+}
+.tc[data-on='1'] .ln {
+  clip-path: inset(-0.4em -0.3em -0.4em -0.3em);
+  transition: clip-path 0.28s var(--arrive) calc(var(--i, 0) * 30ms);
+}
+
+/* ---- flow sections over the dark stage --------------------------------------------------------------------------- */
+.flow {
+  position: relative;
+  z-index: 2;
+  scroll-snap-align: start;
+}
+.flow-h {
+  text-align: center;
+  color: var(--chandan);
+}
+
+/* ---- ઝલક: the screening room (a fixed frame in the film, a flow section in the stills) -----------------------------
+   One lit film frame in a black gate (landscapes letterbox inside it), the projector's warm spill on the kohl wall,
+   a frame line between photos as they advance. Static light only: nothing animates at rest. */
+.frame-gal .gal {
+  opacity: 0;
+  transition: opacity 0.16s var(--shut);
+}
+.frame-gal[data-on='1'] .gal {
+  opacity: 1;
+  transition: opacity 0.45s var(--arrive) 0.05s;
+}
+.frame-gal {
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--band) + 8px) 0 calc(10px + var(--safe-b));
+}
+.gal {
+  --gw: min(var(--colw) - 32px, 400px, (100svh - var(--band) - 250px) * 0.88);
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.gal-h {
+  color: var(--chandan);
+  text-align: center;
+}
+.gate-wrap {
+  position: relative;
+  margin-top: 20px;
+  width: var(--gw);
+  aspect-ratio: 22 / 25;
+}
+.gate-wrap::before {
+  content: '';
+  position: absolute;
+  inset: -20% -34%;
+  background: radial-gradient(closest-side, rgba(255, 214, 150, 0.28), rgba(255, 206, 140, 0.1) 58%, rgba(255, 206, 140, 0));
+  pointer-events: none;
+}
+.gate {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--parda);
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px rgba(242, 184, 84, 0.24),
+    0 0 56px rgba(255, 206, 140, 0.22);
+}
+/* projected light falls off toward the corners of the frame */
+.gate::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(130% 100% at 50% 42%, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.3));
+}
+.gate-reel {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  touch-action: pan-x pan-y;
+}
+.gate-reel::-webkit-scrollbar {
+  display: none;
+}
+/* the gate clips its contents, so focus is drawn inside it */
+.gate-reel:focus-visible,
+.gate-frame:focus-visible {
+  outline-offset: -5px;
+}
+.gate-frame {
+  flex: 0 0 100%;
+  height: 100%;
+  box-sizing: border-box;
+  /* the black surround: every photo sits inside the gate like a projected frame (portraits pillarbox, landscapes
+     letterbox), and a 16px frame line runs between photos as they advance */
+  padding: 8px;
+  margin: 0;
+  border: 0;
+  background: var(--parda);
+  display: grid;
+  place-items: center;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  cursor: zoom-in;
+}
+.ph {
+  position: relative;
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.ph img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 0.4s var(--arrive);
+}
+.ph[data-loaded='1'] img {
+  opacity: 1;
+}
+.gal-foot {
+  margin-top: 14px;
+  width: var(--gw);
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  gap: 8px;
+}
+.gal-cap {
+  min-height: 56px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+.gal-cap .t-m {
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.icon-btn[aria-disabled='true'] {
+  opacity: 0.4;
+}
+.st-gallery {
+  /* the projector's spill reaches past the gate: keep it inside the section (it must never widen the page) */
+  overflow: hidden;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding: calc(var(--band) + 12px) 0 32px;
+  background: radial-gradient(70% 40% at 50% 48%, rgba(255, 214, 150, 0.08), rgba(255, 214, 150, 0)), #0f1030;
+}
+
+/* the full-screen viewer: a modal dialog in the top layer, the page behind inert */
+.viewer {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--parda);
+  color: var(--chandan);
+  overflow: hidden;
+  touch-action: none;
+}
+.viewer::backdrop {
+  background: var(--parda);
+}
+.vw-reel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(60px + var(--safe-t));
+  bottom: calc(110px + var(--safe-b));
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+.vw-reel::-webkit-scrollbar {
+  display: none;
+}
+.vw-slide {
+  flex: 0 0 100%;
+  height: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 6px;
+  display: grid;
+  place-items: center;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+.vw-cap {
+  position: absolute;
+  left: 60px;
+  right: 60px;
+  bottom: calc(22px + var(--safe-b));
+  min-height: 64px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+.vw-cap .t-m {
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.vw-close {
+  position: absolute;
+  top: calc(8px + var(--safe-t));
+  right: 8px;
+  color: var(--chandan);
+}
+.vw-prev,
+.vw-next {
+  position: absolute;
+  bottom: calc(32px + var(--safe-b));
+}
+.vw-prev {
+  left: 8px;
+}
+.vw-next {
+  right: 8px;
+}
+html.viewing {
+  overflow: hidden;
+}
+
+/* ---- the recap: a programme by day, rising over the lit closing on its own night floor --------------------------- */
+.recap {
+  padding: 16svh var(--m) 64px;
+  background: linear-gradient(180deg, rgba(18, 15, 44, 0) 0, rgba(18, 15, 44, 0.9) 12svh, var(--raat) 18svh);
+}
+.recap > h2,
+.rc-days {
+  max-width: 420px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.rc-days {
+  list-style: none;
+  margin-top: 34px;
+  padding: 0;
+}
+.rc-day {
+  display: grid;
+  grid-template-columns: 58px 1fr;
+  column-gap: 12px;
+}
+.rc-day + .rc-day {
+  margin-top: 36px;
+}
+.rc-date {
+  display: flex;
+  flex-direction: column;
+  padding-top: 4px;
+}
+.rc-num {
+  font-size: 56px;
+  line-height: 0.86;
+  font-weight: 780;
+  font-stretch: 87.5%;
+  color: var(--pittal);
+  margin-bottom: 6px;
+}
+.rc-evs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rc-ev h3 {
+  margin: 0;
+}
+.rc-ev + .rc-ev {
+  margin-top: 26px;
+}
+.rc-ev .acts {
+  justify-content: flex-start;
+  gap: 8px;
+  margin-top: 10px;
+}
+.rc-ev .btn {
+  padding: 0 14px;
+}
+
+/* narrow phones: the day becomes a row header (numeral, month, weekday) and the ceremonies take the full width, so
+   both actions sit on one line */
+@media (max-width: 379.98px) {
+  .rc-day {
+    grid-template-columns: 1fr;
+  }
+  .rc-date {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 10px;
+    padding-top: 0;
+    margin-bottom: 8px;
+  }
+  .rc-num {
+    font-size: 44px;
+    margin-bottom: 0;
+  }
+}
+
+/* ---- end credits: the host families roll at the guest's speed, role small, names large -------------------------- */
+.credits {
+  padding: 72px var(--m) 18svh;
+  text-align: center;
+  background: linear-gradient(180deg, var(--raat) 0, var(--raat) calc(100% - 16svh), rgba(18, 15, 44, 0));
+}
+.credits > h2 {
+  margin: 0 auto;
+  max-width: 420px;
+}
+.cr-block {
+  margin-top: 60px;
+}
+.cr-block:first-of-type {
+  margin-top: 52px;
+}
+.cr-block h3 {
+  margin: 0;
+}
+.cr-names {
+  margin: 12px auto 0;
+  padding: 0;
+  list-style: none;
+  max-width: 400px;
+}
+.cr-names li {
+  font-size: 24px;
+  line-height: 1.25;
+  font-weight: 600;
+  font-stretch: 87.5%;
+  text-wrap: balance;
+}
+.cr-names li + li {
+  margin-top: 14px;
+}
+.cr-end {
+  margin: 60px auto 0;
+}
+
+/* in the stills there is no stage behind the roll: the credits end on the floor, and each end block carries its own
+   still of the couple (set inline from Stills.tsx) */
+.stills .credits {
+  padding-bottom: 24px;
+  background: var(--raat);
+}
+.stills .kids,
+.stills .final {
+  background-repeat: no-repeat;
+}
+
+/* ---- post-credits (the kids' tahuko) and the final card, each a lit shot of the couple with its words on the floor */
+.end {
+  text-align: center;
+}
+.kids,
+.final {
+  min-height: 100svh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 var(--m);
+}
+.kids {
+  scroll-snap-align: start;
+  padding-bottom: 12svh;
+  background: linear-gradient(180deg, rgba(18, 15, 44, 0) 42%, rgba(18, 15, 44, 0.9) 62%, var(--raat) 70%);
+}
+.kids-in,
+.final-in {
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+}
+.kids-in .msg {
+  margin: 12px 0 0;
+}
+.kids-in .names {
+  margin: 14px 0 0;
+}
+.final {
+  scroll-snap-align: end;
+  padding-bottom: calc(22px + var(--safe-b));
+  background: linear-gradient(180deg, var(--raat) 0, rgba(18, 15, 44, 0) 14%, rgba(18, 15, 44, 0) 34%, rgba(18, 15, 44, 0.92) 50%, var(--raat) 58%);
+}
+.final-names {
+  margin: 0;
+  color: var(--chandan);
+}
+.final-names .c-p {
+  font-size: 0.5em;
+  vertical-align: 0.3em;
+}
+.final-line {
+  margin: 12px 0 0;
+  font-weight: 500;
+}
+.final-acts {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+.final-acts .btn {
+  min-height: 48px;
+  font-size: 18px;
+}
+.end-acts {
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.end-acts p {
+  margin: 0;
+}
+.btn-quiet {
+  border-color: rgba(242, 184, 84, 0.45);
+}
+
+/* in the film, the post-credits scene and the final card are fixed frames over the lit couple (the stage fogs under
+   them); in the stills they are flow blocks with their own still (above) */
+.frame-kids .kids-in,
+.frame-final .final-in {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(22px + var(--safe-b));
+  margin: 0 auto;
+  width: var(--col);
+  max-width: none;
+  text-align: center;
+}
+.frame-kids .kids-in {
+  bottom: calc(9svh + var(--safe-b));
+}
+.kids-h,
+.final-h {
+  margin: 0;
+  font: inherit;
+  color: inherit;
+}
+.kids-in .msg,
+.kids-in .names {
+  text-wrap: balance;
+}
+/* the reply's brass ring needs room beyond the line's wipe box once the frame has settled */
+.frame[data-on='1'][data-ready='1'] .ln-wide {
+  clip-path: inset(-4em -3em -4em -3em);
+}
+
+/* ---- designed billing: left-aligned, anchored by the day numeral (no centred document stacks) ------------------- */
+.bill-cer,
+.bill-date,
+.closing-b {
+  align-items: stretch;
+  text-align: left;
+}
+.bill-cer .ln,
+.bill-date .ln,
+.closing-b .ln {
+  text-wrap: pretty;
+}
+.when {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 12px;
+  align-items: center;
+  margin-top: 4px;
+}
+.day-num {
+  font-size: 64px;
+  line-height: 0.8;
+  font-weight: 780;
+  font-stretch: 87.5%;
+  color: var(--chandan);
+  padding-top: 6px;
+}
+.day-wm {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+.bill-cer .time {
+  margin-top: 8px;
+}
+.bill-cer .venue {
+  margin-top: 8px;
+}
+.bill-cer .dress {
+  justify-content: flex-start;
+}
+.bill-cer .acts,
+.bill-date .acts {
+  justify-content: flex-start;
+}
+.b-ic {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin-right: 8px;
+  color: var(--pittal);
+}
+.bill-date .dg {
+  width: 0.56em;
+}
+.bill-date .countdown {
+  justify-content: flex-start;
+  gap: 22px;
+  margin-top: 12px;
+}
+.bill-date .cd-col {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 7px;
+}
+.closing-b .bless {
+  margin-bottom: 6px;
+}
+.closing-b .rsvp-wrap {
+  margin-top: 16px;
+}
+
+/* ---- the character notes (rest B): hobbies as a cast list, every trait at rest in two columns at the foot ------- */
+.col-b .hob {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.hob-li {
+  font-size: 24px;
+  line-height: 1.12;
+  font-weight: 650;
+  font-stretch: 87.5%;
+}
+.col-b .hob li + li {
+  margin-top: 9px;
+}
+.subs .subs-h {
+  text-align: left;
+}
+.subs-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 18px;
+  margin-top: 6px;
+  text-align: left;
+}
+.subs-cols ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sub-li {
+  position: relative;
+  padding-left: 12px;
+  font-size: 16px;
+  line-height: 1.35;
+  font-weight: 500;
+}
+.sub-li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--pittal);
+}
+.sub-li + .sub-li {
+  margin-top: 8px;
+}
+
+/* ---- press states: every button answers a press (transform only) ------------------------------------------------- */
+:where(.film, .stills, .viewer) :where(button, a.btn, a.btn-rsvp) {
+  transition: transform 0.2s var(--arrive);
+}
+:where(.film, .stills, .viewer) :where(button, a.btn, a.btn-rsvp):active {
+  transform: scale(0.97);
+  transition-duration: 0.14s;
+}
+
+/* toast: a matte strip rising from the bottom */
+.toast {
+  position: fixed;
+  left: var(--colx);
+  right: var(--colx);
+  bottom: 0;
+  z-index: 9;
+  padding: 14px var(--m) calc(14px + var(--safe-b));
+  background: var(--parda);
+  color: var(--chandan);
+  text-align: center;
+  transform: translateY(110%);
+  transition: transform 0.16s var(--shut);
+}
+.toast[data-on='1'] {
+  transform: none;
+  transition: transform 0.2s var(--arrive);
+}
+
+/* ---- stills: the designed resting state (reduced motion, no WebGL2, very large text, ?stills=1) ------------------ */
+.stills .ln {
+  clip-path: none;
+}
+.st {
+  position: relative;
+  min-height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+}
+.st-img {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  width: auto;
+  z-index: 0;
+}
+.st-fog {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.st-title {
+  position: absolute;
+  top: 8svh;
+  left: calc(var(--colw) * 0.04);
+  right: calc(var(--colw) * 0.04);
+  height: 21svh;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--chandan);
+  font-weight: 780;
+  line-height: 0.9;
+  white-space: nowrap;
+}
+.st-copy {
+  position: relative;
+  z-index: 2;
+  padding: 0 0 calc(18px + var(--safe-b));
+}
+.st-copy .billing,
+.st-copy .subs,
+.st-copy .programme {
+  position: relative;
+  left: auto;
+  right: auto;
+  bottom: auto;
+}
+.st-bottom {
+  min-height: 100svh;
+  padding-top: 64svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.st .deity,
+.st .foot {
+  z-index: 2;
+}
+.st-card {
+  min-height: 100svh;
+  padding: calc(var(--band) + 12px) var(--m) calc(32px + var(--safe-b));
+}
+.st-card .st-img {
+  top: 16svh;
+  height: 82svh;
+  left: auto;
+  translate: none;
+}
+.st-card .col {
+  position: relative;
+  top: auto;
+  left: auto;
+  right: auto;
+  width: 52%;
+  margin-top: 8px;
+  z-index: 2;
+}
+.st-card.bride .col {
+  margin-left: auto;
+}
+.st-card .subs {
+  position: relative;
+  bottom: auto;
+  width: 52%;
+  margin: 24px 0 0;
+  text-align: left;
+  z-index: 2;
+}
+.st-card.bride .subs {
+  margin-left: auto;
+}
+.st-card .subs li + li {
+  margin-top: 6px;
+}
+.st-name {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  font-weight: 780;
+  line-height: 0.9;
+}
+.st-card.bride .st-name {
+  align-items: flex-end;
+}
+.st-mangal {
+  padding-bottom: 12svh;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ph img,
+  .band,
+  .frame-gal .gal,
+  .ln,
+  .frame[data-on='1'] .ln,
+  .strip,
+  .menu,
+  .toast,
+  .slide {
+    transition: none !important;
+  }
+  .burst {
+    display: none;
+  }
+}

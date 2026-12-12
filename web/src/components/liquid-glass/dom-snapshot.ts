@@ -695,7 +695,13 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
         let rect: DOMRect | undefined
         if (childStyle.position !== 'fixed' && childStyle.position !== 'sticky' && childStyle.display !== 'contents') {
           rect = node.getBoundingClientRect()
-          if (isEmpty(rect) || !intersects(rect)) continue
+          // A box with no size of its own is only skipped when it clips: a wrapper whose children are all
+          // positioned (a fixed stage inside a 0-px-tall app root) is empty yet shows everything inside it.
+          // (Ivcard fix, 12 Dec 2026: the welcome of four redesign sites was dropped whole, and the sweep's
+          // lean showed a blank page.)
+          const clipsOverflow =
+            node !== document.body && (childStyle.overflowX !== 'visible' || childStyle.overflowY !== 'visible' || /paint|strict|content/.test(childStyle.contain))
+          if (isEmpty(rect) ? clipsOverflow : !intersects(rect)) continue
         }
         const [layer, z] = layerOf(childStyle, inFlexOrGrid)
         children.push({ node, childStyle, layer, z, rect })
@@ -718,7 +724,14 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
     const rect = measured ?? element.getBoundingClientRect()
     // Screen-reader-only text (a 1 px square) and empty boxes are not painted, a hairline is;
     // nothing outside the region is visited.
-    if (isEmpty(rect) || !intersects(rect)) return
+    if (isEmpty(rect) || !intersects(rect)) {
+      // An empty box that does not clip paints nothing itself but still shows what is positioned inside it
+      // (an app root of 0 px around a fixed stage). Ivcard fix, 12 Dec 2026.
+      // (The body's and the root's overflow belong to the viewport: they never clip what is inside them.)
+      const pageBox = element === document.body || element === document.documentElement
+      if (isEmpty(rect) && (pageBox || (style.overflowX === 'visible' && style.overflowY === 'visible' && !/paint|strict|content/.test(style.contain)))) drawChildren()
+      return
+    }
     if (found) {
       if (isDeferred) found.touched = true
       else if (!found.loose) {
@@ -744,7 +757,13 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
     }
   }
   const paintBox = (element: Element, style: CSSStyleDeclaration, rect: DOMRect, box: Box, opacity: number, drawChildren: () => void) => {
-    const radius = Math.min(parseFloat(style.borderTopLeftRadius) || 0, rect.width / 2, rect.height / 2)
+    // A percentage radius is a share of the box (50% makes a circle), not px. Ivcard fix, 12 Dec 2026.
+    const rawRadius = style.borderTopLeftRadius
+    const radius = Math.min(
+      rawRadius.endsWith('%') ? (parseFloat(rawRadius) / 100) * Math.min(rect.width, rect.height) : parseFloat(rawRadius) || 0,
+      rect.width / 2,
+      rect.height / 2,
+    )
     // Frosted veil (backdrop-filter: blur): blur what is already painted beneath it first,
     // otherwise text behind a translucent veil shows up sharp in the glass.
     const backdropBlur = /blur\(([\d.]+)px\)/.exec(style.backdropFilter)

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>scenes smoke test</title>
+    <style>
+      body { margin: 0; font: 16px system-ui; }
+      section { height: 160svh; border-top: 4px solid #333; position: relative; }
+      section:nth-child(odd) { background: #f3e3c3; } section:nth-child(even) { background: #c3d9f3; }
+      #hud { position: fixed; top: 8px; left: 8px; background: #000c; color: #fff; padding: 6px 10px; border-radius: 8px; z-index: 9; }
+      #btn { position: absolute; top: 70svh; left: 30px; padding: 14px 20px; }
+    </style>
+  </head>
+  <body>
+    <div id="hud">-</div>
+    <main><section><button id="btn" type="button">a button</button></section><section></section><section></section><section></section><section></section><section></section></main>
+    <script type="module" src="./scenes-test.ts"></script>
+  </body>
+</html>

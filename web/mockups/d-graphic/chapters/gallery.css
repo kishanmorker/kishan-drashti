@@ -1,0 +1,220 @@
+/* D · Graphic, the gallery (stage 2): sticker-cut photo frames on the house field, a giant index counter in the thumb
+   zone, and a full-screen viewer. Frames use the chips' construction: the print (::before) and the face (::after) are
+   layers under the photo, so a press moves the frame 2 px into its own print with transforms only. */
+
+.g-strip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: flex-end;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 16px;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+  scrollbar-width: none;
+  /* room for the keyline (3 px) and the print (6 px offset + 3 px spread) inside the scroller */
+  padding: 6px 16px 14px;
+  box-sizing: border-box;
+}
+.g-strip::-webkit-scrollbar {
+  display: none;
+}
+.g-slide {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  scroll-snap-align: start;
+}
+
+/* a die-cut photo: chokha keyline, the photo's own dye printed 6 px down-right, the dominant colour until it loads */
+.g-frame {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  border-radius: 10px;
+  cursor: zoom-in;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.g-frame::before,
+.g-frame::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+}
+.g-frame::before {
+  inset: -3px;
+  border-radius: 13px;
+  background: var(--g-print, var(--haldi));
+  transform: translate(6px, 6px);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.g-frame::after {
+  inset: 0;
+  border-radius: 10px;
+  background: var(--g-dom, #c5b2a1);
+  box-shadow: 0 0 0 3px var(--chokha);
+}
+.g-frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+  opacity: 0;
+  transition: opacity 160ms linear;
+  user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+.g-frame img.on {
+  opacity: 1;
+}
+.g-frame:active {
+  transform: translate(2px, 2px);
+  transition-duration: 120ms;
+}
+.g-frame:active::before {
+  transform: translate(4px, 4px);
+  transition-duration: 120ms;
+}
+/* focus: a chokha ring outside the keyline and the print, so the sticker itself stays as it is */
+.g-frame:focus-visible {
+  outline: 3px solid var(--chokha);
+  outline-offset: 12px;
+  box-shadow: none;
+}
+
+/* the index counter: the current photo as a giant haldi numeral, the count small beside it */
+.g-count {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  line-height: 1;
+  white-space: nowrap;
+}
+.g-num {
+  display: inline-block;
+  font-size: var(--g-fs, 80px);
+  font-weight: 800;
+  font-stretch: 125%;
+  font-kerning: none;
+  line-height: 0.86;
+  color: var(--haldi);
+  transform-origin: 30% 70%;
+}
+.g-of {
+  font-size: var(--fs-h);
+  font-weight: 700;
+  font-stretch: 110%;
+  color: var(--chokha);
+}
+
+.g-rail {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+}
+.g-rail .g-count {
+  flex: 1;
+  min-width: 0;
+}
+.g-rail .round {
+  margin-bottom: 4px;
+}
+
+/* the viewer: a full-screen mor-night sheet, opened with a clip-path from the tapped frame. The page under it does not
+   scroll: touches start on the viewer (touch-action none), and its wheel and scroll keys are swallowed (overflow hidden
+   on the root would turn the body into a scroll container and unstick the pinned stage under the viewer). */
+.g-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 66;
+  display: flex;
+  flex-direction: column;
+  background: var(--mor-night);
+  color: var(--chokha);
+  overscroll-behavior: contain;
+  touch-action: none;
+  --chip-bg: var(--chokha);
+  --chip-ink: var(--mor);
+  --chip-print: var(--haldi);
+}
+.g-viewer .g-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(var(--safe-t) + 14px) 16px 8px;
+}
+.g-viewer .g-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  cursor: grab;
+}
+.g-viewer .g-track {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  will-change: transform;
+}
+.g-viewer .g-cell {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.g-viewer .g-photo {
+  display: block;
+  border-radius: 10px;
+  background: var(--g-dom, #c5b2a1);
+  box-shadow:
+    0 0 0 3px var(--chokha),
+    6px 6px 0 3px var(--g-print, var(--haldi));
+  user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+.g-viewer .g-foot {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 10px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+  min-height: 92px;
+  box-sizing: border-box;
+}
+.g-viewer .g-cap {
+  flex: 1;
+  min-width: 0;
+  text-wrap: balance;
+}
+.g-viewer .g-btns {
+  flex: none;
+  display: flex;
+  gap: 14px;
+  padding-bottom: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .g-frame,
+  .g-frame::before,
+  .g-frame img {
+    transition: none;
+  }
+}

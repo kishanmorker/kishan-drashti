@@ -1,0 +1,2062 @@
+@import "tailwindcss";
+
+/* A · Fusion: a modern kankotri printed in two inks per world on one fixed stage.
+   Selectors stay single-class (one level of specificity) so spacing rules never cancel each other. */
+
+@theme {
+  --color-haldi: #f6d365;
+  --color-kumkum: #6a0c1f;
+  --color-panetar: #fff4e5;
+  --color-pital: #f3c15a;
+  --color-neel: #1c2257;
+}
+
+:root {
+  --haldi: #f6d365;
+  --kumkum: #6a0c1f;
+  --panetar: #fff4e5;
+  --pital: #f3c15a;
+  --neel: #1c2257;
+  --asopalav: #2f5a2a;
+  --turmeric: #f4bc12;
+  --gulabi: #f27bb1;
+  --kesar: #ee8a22;
+  --sindoor: #5e120c;
+  --raat: #3a0611;
+  --agni: #f5a43c;
+
+  --field: var(--haldi);
+  --ink: var(--kumkum);
+  --text: var(--kumkum);
+  --focus: var(--neel);
+  --pill: var(--kumkum);
+
+  --f: "Anek Gujarati", "Anek Devanagari", system-ui, sans-serif;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --col: min(100vw, 480px);
+  --m: 24px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-ink: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --ease-camera: cubic-bezier(0.65, 0, 0.35, 1);
+  color-scheme: light;
+}
+@media (max-width: 380px) {
+  :root {
+    --m: 20px;
+  }
+}
+
+@layer base {
+html {
+  background: var(--field);
+  -webkit-text-size-adjust: 100%;
+  scroll-snap-type: y proximity;
+}
+html[data-snap="0"],
+html[data-phase="welcome"] {
+  scroll-snap-type: none;
+}
+body {
+  margin: 0;
+  font-family: var(--f);
+  font-weight: 480;
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: clip;
+}
+* {
+  box-sizing: border-box;
+}
+p,
+h1,
+h2,
+h3,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+  padding: 0;
+}
+ul,
+ol {
+  list-style: none;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+a {
+  color: inherit;
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+}
+
+/* ---------------------------------------------------------------- voices (one family, three body sizes) */
+.v-display {
+  font-weight: 780;
+  font-stretch: 118%;
+  font-variation-settings: "wght" 780, "wdth" 118;
+  line-height: 1.04;
+  white-space: nowrap;
+}
+html[lang="en"] .v-display {
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+}
+.v-head {
+  font-size: 28px;
+  font-weight: 720;
+  line-height: 1.4;
+}
+.v-body {
+  font-size: 18px;
+  font-weight: 480;
+  line-height: 1.6;
+}
+.v-strong {
+  font-weight: 650;
+}
+.v-small {
+  font-size: 15px;
+  font-weight: 520;
+  line-height: 1.5;
+}
+.v-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------- layers (back to front) */
+.layer {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100lvh;
+  pointer-events: none;
+}
+.z-field {
+  z-index: 0;
+}
+.z-light {
+  z-index: 1;
+}
+.z-title {
+  z-index: 2;
+}
+.z-read {
+  z-index: 3;
+}
+.z-stage {
+  z-index: 4;
+}
+.z-edge {
+  z-index: 5;
+}
+/* the intros' frames sit above the stage: the groom's shutter opens over the Mangalacharan's couple */
+.z-intro {
+  z-index: 4;
+}
+.fx {
+  opacity: 0;
+}
+.layer .btn,
+.layer a,
+.layer button {
+  pointer-events: auto;
+}
+.fx-on {
+  pointer-events: auto;
+}
+.col {
+  position: absolute;
+  left: 50%;
+  width: var(--col);
+  margin-left: calc(var(--col) / -2);
+  padding-inline: var(--m);
+}
+
+/* ---------------------------------------------------------------- story sections */
+.story {
+  position: relative;
+}
+.ch {
+  position: relative;
+}
+.snap {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  scroll-snap-align: start;
+  pointer-events: none;
+}
+.flow {
+  position: relative;
+  z-index: 6;
+  background: var(--grain-light, none) 0 0 / 128px 128px, var(--haldi);
+  color: var(--kumkum);
+  --focus: var(--neel);
+}
+
+/* ---------------------------------------------------------------- toran zig-zag (two triangle strips) */
+.zig {
+  --zh: 14px;
+  --zw: 28px;
+  --zc: var(--haldi);
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--zh);
+  background:
+    linear-gradient(135deg, var(--zc) 50%, transparent 50.5%) 0 0 / var(--zw) var(--zh) repeat-x,
+    linear-gradient(225deg, var(--zc) 50%, transparent 50.5%) 0 0 / var(--zw) var(--zh) repeat-x;
+}
+.zig-up {
+  bottom: 100%;
+  transform: scaleY(-1);
+}
+/* a paper's leading edge: the haldi toran over a thin kumkum print of itself, so a sheet rising over the same
+   colour still reads as a new sheet */
+.zig-edge {
+  background:
+    linear-gradient(135deg, var(--zc) 50%, transparent 50.5%) 0 0 / var(--zw) var(--zh) repeat-x,
+    linear-gradient(225deg, var(--zc) 50%, transparent 50.5%) 0 0 / var(--zw) var(--zh) repeat-x,
+    linear-gradient(135deg, var(--zline, var(--kumkum)) 50%, transparent 50.5%) 0 2px / var(--zw) var(--zh) repeat-x,
+    linear-gradient(225deg, var(--zline, var(--kumkum)) 50%, transparent 50.5%) 0 2px / var(--zw) var(--zh) repeat-x;
+  height: calc(var(--zh) + 2px);
+}
+
+/* ---------------------------------------------------------------- buttons (48 px, press 0.98) */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  font-size: 18px;
+  font-weight: 620;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: transform 140ms var(--ease-out);
+  white-space: nowrap;
+}
+.btn:active {
+  transform: scale(0.98);
+}
+.btn-primary {
+  background: var(--btn-bg, var(--kumkum));
+  color: var(--btn-fg, var(--haldi));
+}
+.btn-secondary {
+  background: transparent;
+  color: var(--btn-fg2, var(--kumkum));
+  box-shadow: inset 0 0 0 1.5px var(--btn-line, var(--kumkum));
+}
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* world inks for controls inside a chapter */
+.w-paper {
+  --btn-bg: var(--kumkum);
+  --btn-fg: var(--haldi);
+  --btn-line: var(--kumkum);
+  --btn-fg2: var(--kumkum);
+  --focus: var(--neel);
+}
+.w-card {
+  --btn-bg: var(--haldi);
+  --btn-fg: var(--kumkum);
+  --btn-line: var(--haldi);
+  --btn-fg2: var(--haldi);
+  --focus: var(--panetar);
+}
+.w-pithi {
+  --btn-bg: var(--turmeric);
+  --btn-fg: var(--asopalav);
+  --btn-line: var(--panetar);
+  --btn-fg2: var(--panetar);
+  --focus: var(--panetar);
+}
+.w-sangeet {
+  --btn-bg: var(--gulabi);
+  --btn-fg: var(--neel);
+  --btn-line: var(--panetar);
+  --btn-fg2: var(--panetar);
+  --focus: var(--panetar);
+}
+.w-satak {
+  --btn-bg: var(--sindoor);
+  --btn-fg: var(--panetar);
+  --btn-line: var(--sindoor);
+  --btn-fg2: var(--sindoor);
+  --focus: var(--neel);
+}
+.w-lagna {
+  --btn-bg: var(--panetar);
+  --btn-fg: var(--raat);
+  --btn-line: var(--panetar);
+  --btn-fg2: var(--panetar);
+  --focus: var(--panetar);
+}
+
+/* ---------------------------------------------------------------- top bar: three tinted pills */
+.bar {
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  top: calc(12px + var(--safe-t));
+  width: var(--col);
+  margin-left: calc(var(--col) / -2);
+  padding-inline: calc(var(--m) - 12px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  pointer-events: none;
+}
+.pill {
+  pointer-events: auto;
+  height: 44px;
+  border-radius: 22px;
+  color: var(--pill);
+  background: var(--pill-bg, #f9df90);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--pill) 30%, transparent),
+    inset 0 1px 0 color-mix(in srgb, white 24%, transparent);
+  transition:
+    background-color 240ms var(--ease-out),
+    color 240ms var(--ease-out);
+}
+.seg {
+  display: flex;
+  padding: 0;
+  overflow: hidden;
+}
+.seg-btn {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 10px;
+  font-size: 17px;
+  font-weight: 620;
+  line-height: 44px;
+  border-radius: 22px;
+  transition:
+    background-color 180ms var(--ease-out),
+    color 180ms var(--ease-out);
+}
+.seg-btn[aria-checked="true"] {
+  background: var(--pill);
+  color: var(--field);
+}
+.seg-btn:focus-visible {
+  outline-offset: -4px;
+}
+.snd {
+  width: 44px;
+  display: grid;
+  place-items: center;
+}
+.snd svg {
+  width: 22px;
+  height: 22px;
+}
+.pick {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 184px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 12px 0 11px;
+  font-size: 17px;
+  font-weight: 620;
+}
+.pick-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pick-toran {
+  flex: none;
+  display: flex;
+  gap: 2px;
+}
+.leaf {
+  width: 7px;
+  height: 7px;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  background: currentColor;
+  opacity: 0.3;
+}
+.leaf-on {
+  opacity: 1;
+}
+.menu {
+  position: fixed;
+  z-index: 21;
+  /* the bar passes taps through to the page (pointer-events: none); the menu must take them back, or a tap on an
+     item would close the menu and land on whatever lies beneath it */
+  pointer-events: auto;
+  top: calc(64px + var(--safe-t));
+  left: 50%;
+  width: min(320px, calc(100vw - 32px));
+  margin-left: calc(min(320px, calc(100vw - 32px)) / -2);
+  padding: 8px;
+  border-radius: 24px;
+  background: var(--pill-bg, #f9df90);
+  color: var(--pill);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pill) 22%, transparent);
+  transform-origin: 50% 0;
+  animation: menu-in 200ms var(--ease-out) both;
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+.menu-item {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  border-radius: 16px;
+  font-size: 18px;
+  font-weight: 620;
+  text-align: left;
+}
+.menu-item:active {
+  background: color-mix(in srgb, var(--pill) 12%, transparent);
+}
+.menu-date {
+  font-size: 15px;
+  font-weight: 520;
+  opacity: 0.86;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- welcome and cover: one card, two inks */
+.welcome {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 80% 40% at 50% 0%, rgb(255 240 184 / 0.3), transparent),
+    var(--haldi);
+  color: var(--kumkum);
+  --dab: 106 12 31;
+}
+.cover {
+  color: var(--haldi);
+  --dab: 246 211 101;
+}
+.lk {
+  position: absolute;
+  pointer-events: none;
+}
+.lk-blessing {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(64px + var(--safe-t));
+  text-align: center;
+  font-size: 18px;
+  font-weight: 520;
+  line-height: 1.6;
+}
+.lk-guest {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(94px + var(--safe-t));
+  text-align: center;
+  font-size: 18px;
+  font-weight: 480;
+}
+.lk-names {
+  position: absolute;
+  inset: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
+.lk-name {
+  position: absolute;
+  display: block;
+  padding-block: 0.12em;
+  margin-top: -0.12em;
+  /* the same face with its axes pinned to 780 / 118, so the sweep's pictures paint the names at their real width
+     (type/pinned.ts); the plain family follows in the stack */
+  font-family: "Anek Gujarati Display", "Anek Devanagari Display", var(--f);
+}
+.lk-couple {
+  position: absolute;
+  display: block;
+  max-width: none;
+}
+.lk-date {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 520;
+  line-height: 1.5;
+}
+.lk-open {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+}
+/* the kept press lights the kumkum glass to fresh kanku red for a moment; the pending label is panetar meanwhile
+   (haldi on that flash read at 2.2:1, panetar at 3:1 at its peak and 5.6:1 as it fades) */
+.lk-open [data-glass-host][data-state="pending"] {
+  --ob-text: var(--panetar);
+}
+.cover-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 520;
+  color: var(--panetar);
+  animation: hint-in 600ms var(--ease-out) 1200ms both;
+}
+@keyframes hint-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* names: hidden until the display voice is in, then they thicken once (700 ms, ease-ink) */
+.names-wait .lk-name {
+  opacity: 0;
+}
+.names-in .lk-name {
+  animation: ink-in 700ms var(--ease-ink) both;
+}
+@keyframes ink-in {
+  from {
+    font-variation-settings: "wght" 200, "wdth" 75;
+  }
+  to {
+    font-variation-settings: "wght" 780, "wdth" 118;
+  }
+}
+.names-in .lk-couple {
+  animation: settle 300ms var(--ease-out) both;
+}
+@keyframes settle {
+  from {
+    transform: translateY(8px);
+  }
+}
+
+/* kanku dabs: 2-3 overlapping fingertip presses, cropped by opposite corners: flat powder with a short, powdery
+   edge (a long blur read as an out-of-focus bokeh smudge; a hard edge as overlapping coins) */
+.dab {
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  pointer-events: none;
+  --press: radial-gradient(closest-side, rgb(var(--dab) / 0.9) 84%, rgb(var(--dab) / 0) 100%);
+  background:
+    var(--press) 8px 6px / 98px 92px no-repeat,
+    var(--press) 58px 44px / 78px 74px no-repeat,
+    var(--press) 26px 72px / 60px 58px no-repeat;
+}
+.dab-tl {
+  left: -74px;
+  top: calc(40px + var(--safe-t));
+}
+.dab-bl {
+  left: -70px;
+  bottom: -62px;
+}
+.dab-br {
+  right: -58px;
+  bottom: -60px;
+  background:
+    var(--press) 46px 50px / 100px 94px no-repeat,
+    var(--press) 10px 30px / 74px 70px no-repeat,
+    var(--press) 72px 10px / 58px 56px no-repeat;
+}
+/* the welcome's and the cover's second dab (12 Dec, with the themed open button): cropped by the right edge beside
+   the groom's knees (top set from the couple's box), so the bottom band belongs to the date and the button and no
+   kumkum press ever touches the button's droplet */
+.dab-side {
+  right: -62px;
+  background:
+    var(--press) 46px 50px / 100px 94px no-repeat,
+    var(--press) 10px 30px / 74px 70px no-repeat,
+    var(--press) 72px 10px / 58px 56px no-repeat;
+}
+
+/* ---------------------------------------------------------------- the stage */
+.field {
+  background: var(--kumkum);
+}
+.stage-canvas {
+  display: block;
+}
+.couple-dom {
+  position: absolute;
+  left: 0;
+  top: 0;
+  /* sized for the big shots (scaled down, never up, so the DOM couple stays sharp until the canvas takes over) */
+  height: 100svh;
+  width: calc(100svh * 1220 / 1514);
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.couple-dom img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.incoming {
+  visibility: hidden;
+}
+.glow {
+  position: absolute;
+  left: -300px;
+  top: -300px;
+  width: 600px;
+  height: 600px;
+  will-change: transform, opacity;
+  background: radial-gradient(closest-side, rgb(243 193 90 / 1), rgb(243 193 90 / 0.35) 45%, rgb(243 193 90 / 0) 100%);
+}
+.light {
+  position: absolute;
+  inset: 0;
+  will-change: opacity;
+}
+.grain {
+  background: var(--grain, none) 0 0 / 128px 128px;
+}
+/* light fields take the lighter tile: dark specks read much stronger on haldi and kesar */
+html[data-world="paper"] .grain,
+html[data-world="satak"] .grain {
+  background-image: var(--grain-light, none);
+}
+
+/* a soft blur veil under the top bar, only while a paper chapter scrolls beneath it (no cost elsewhere) */
+.bar-veil {
+  position: fixed;
+  z-index: 19;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(80px + var(--safe-t));
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 200ms var(--ease-out),
+    visibility 0s linear 200ms;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .bar-veil {
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    -webkit-mask-image: linear-gradient(#000 50%, transparent);
+    mask-image: linear-gradient(#000 50%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar-veil {
+    transition: none;
+  }
+}
+html[data-flow] .bar-veil {
+  visibility: visible;
+  opacity: 1;
+  transition:
+    opacity 200ms var(--ease-out),
+    visibility 0s;
+}
+
+/* ---------------------------------------------------------------- reading blocks */
+.read {
+  position: absolute;
+  left: 50%;
+  width: var(--col);
+  margin-left: calc(var(--col) / -2);
+  padding-inline: var(--m);
+}
+.mask {
+  display: block;
+  overflow: clip;
+  padding-block: 0.12em;
+  margin-block: -0.12em;
+}
+.mask > .rise {
+  display: block;
+  will-change: transform;
+}
+.facts {
+  max-width: min(100%, 352px);
+  margin-inline: auto;
+}
+.fact-gap {
+  height: 10px;
+}
+.center {
+  text-align: center;
+}
+
+/* ---------------------------------------------------------------- kinetic titles */
+.title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  font-size: inherit;
+  transform-origin: 50% 0;
+  will-change: transform, opacity;
+  contain: layout style;
+}
+.title-line {
+  display: block;
+  overflow: clip;
+  padding-block: 0.14em 0.1em;
+  margin-block: -0.14em -0.1em;
+}
+.title-word {
+  display: inline-block;
+  will-change: transform;
+}
+.title-key {
+  display: inline-block;
+  position: relative;
+  isolation: isolate;
+}
+/* the second ink plate under the key word (wow pass): same glyphs and axes, a little out of register while the word
+   lands, hidden once it is in register */
+.title-plate {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: -1;
+  color: var(--plate);
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- intros: a film introducing its leads */
+.intro-frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--haldi);
+  color: var(--kumkum);
+  clip-path: inset(50% 0 50% 0);
+  will-change: clip-path;
+  --focus: var(--neel);
+}
+.intro-person {
+  position: absolute;
+  display: block;
+  max-width: none;
+  will-change: transform;
+}
+.intro-light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.intro-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.intro-name {
+  position: absolute;
+  top: 11svh;
+  display: flex;
+  align-items: baseline;
+  gap: 0.28em;
+  white-space: nowrap;
+}
+.intro-prefix {
+  font-size: 28px;
+  font-weight: 700;
+}
+.intro-credits {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+}
+.intro-prof {
+  font-size: 28px;
+  font-weight: 720;
+  line-height: 1.25;
+}
+.intro-slot {
+  position: relative;
+}
+.intro-hobbies li {
+  /* 26 px at 426; a little smaller at 360, where the narrower credits column wraps more hobbies */
+  font-size: clamp(22px, 6.1vw, 26px);
+  font-weight: 560;
+  line-height: 1.22;
+  /* a wrapped hobby keeps a hanging indent and items keep a small gap, so 'Movies and web / series' reads as one */
+  padding-left: 0.6em;
+  text-indent: -0.6em;
+}
+.intro-hobbies li + li {
+  margin-top: 0.3em;
+}
+.intro-traits-win {
+  position: relative;
+  overflow: hidden;
+  /* the fade stays inside each trait's 7 px padding, so whole traits at a rest are never faded */
+  -webkit-mask-image: linear-gradient(transparent, #000 7px, #000 calc(100% - 7px), transparent);
+  mask-image: linear-gradient(transparent, #000 7px, #000 calc(100% - 7px), transparent);
+}
+.intro-traits li {
+  font-size: 18px;
+  font-weight: 520;
+  line-height: 1.4;
+  padding-block: 7px;
+}
+.intro-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 9svh;
+  display: grid;
+  place-items: center;
+  color: var(--haldi);
+  font-size: 18px;
+  font-weight: 620;
+}
+
+/* ---------------------------------------------------------------- shubh din countdown (digits roll in their slots) */
+.count {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
+}
+.count-unit {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+@media (max-width: 380px) {
+  /* four units stay on one line at 360 */
+  .count {
+    gap: 4px 10px;
+  }
+  .count-unit {
+    gap: 4px;
+  }
+  .count-digits {
+    font-size: 25px;
+  }
+}
+.roll {
+  display: inline-block;
+  height: 1.3em;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.roll-col {
+  display: block;
+  transition: transform 240ms var(--ease-out);
+}
+.roll-col > span {
+  display: block;
+  height: 1.3em;
+  line-height: 1.3em;
+  text-align: center;
+}
+
+/* ---------------------------------------------------------------- edge accents (nearest layer) */
+.acc {
+  position: absolute;
+  pointer-events: none;
+}
+.jaali {
+  right: -40px;
+  top: 18svh;
+  width: 150px;
+  height: 64svh;
+  background:
+    repeating-linear-gradient(45deg, rgb(79 122 58 / 0.55) 0 1.5px, transparent 1.5px 31px),
+    repeating-linear-gradient(-45deg, rgb(79 122 58 / 0.55) 0 1.5px, transparent 1.5px 31px);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 60%);
+  mask-image: linear-gradient(90deg, transparent, #000 60%);
+}
+.sunpatch {
+  position: absolute;
+  width: 58px;
+  height: 58px;
+  background: rgb(249 216 106 / 0.18);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.bandhani {
+  width: 92px;
+  height: 58svh;
+  top: 22svh;
+  background:
+    radial-gradient(circle, rgb(255 217 160 / 0.95) 0 2.5px, transparent 3px) 0 0 / 16px 16px,
+    radial-gradient(circle, rgb(255 217 160 / 0.95) 0 2.5px, transparent 3px) 8px 8px / 16px 16px;
+  -webkit-mask-image: radial-gradient(ellipse 60% 50% at var(--mx, 0%) 50%, #000 30%, transparent 75%);
+  mask-image: radial-gradient(ellipse 60% 50% at var(--mx, 0%) 50%, #000 30%, transparent 75%);
+}
+.bandhani-halo {
+  width: 160px;
+  height: 64svh;
+  top: 19svh;
+  background: radial-gradient(ellipse 50% 50% at var(--mx, 0%) 50%, rgb(255 217 160 / 0.25), transparent 70%);
+}
+.torn {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 17svh;
+  background: #f6b866;
+}
+.toran-top {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 14px;
+  --zc: var(--panetar);
+}
+.shubh {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--panetar);
+  writing-mode: horizontal-tb;
+}
+.zari {
+  width: 150px;
+  height: 150px;
+  background:
+    repeating-linear-gradient(0deg, rgb(243 193 90 / 0.1) 0 1.5px, transparent 1.5px 40px),
+    repeating-linear-gradient(90deg, rgb(243 193 90 / 0.1) 0 1.5px, transparent 1.5px 40px);
+}
+.slot-box {
+  position: absolute;
+  outline: 1.5px dashed currentColor;
+  outline-offset: -1.5px;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  opacity: 0.7;
+}
+
+/* ---------------------------------------------------------------- host families (paper rises with a toran edge) */
+.hosts {
+  padding: 18svh 0 9svh;
+  min-height: 100svh;
+}
+.hosts-inner {
+  width: var(--col);
+  margin-inline: auto;
+  padding-inline: var(--m);
+  text-align: center;
+}
+.hosts-group {
+  margin-top: 40px;
+}
+.hosts-group-title {
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.6;
+  margin-bottom: 6px;
+}
+.tahuko {
+  margin-top: 64px;
+}
+.tahuko-word {
+  display: inline-block;
+}
+.tahuko-on .tahuko-word {
+  animation: pop 220ms var(--ease-out) both;
+  animation-delay: calc(var(--i) * 60ms);
+}
+.tahuko-wait .tahuko-word,
+.tahuko-names.tahuko-wait {
+  opacity: 0;
+}
+.tahuko-names.tahuko-on {
+  animation: pop 220ms var(--ease-out) both;
+  animation-delay: calc(var(--n) * 60ms + 120ms);
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+.timings {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 16px;
+}
+.end {
+  padding: 56px 0 calc(48px + var(--safe-b));
+  text-align: center;
+}
+.end .btn-row {
+  justify-content: center;
+}
+.credit {
+  margin-top: 36px;
+  font-size: 15px;
+  font-weight: 520;
+}
+
+/* ---------------------------------------------------------------- picker jumps and the language switch */
+@property --wipe {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+html[data-jump]::view-transition-old(root) {
+  animation: none;
+}
+html[data-jump]::view-transition-new(root) {
+  animation: jump-wipe 320ms var(--ease-camera) both;
+  clip-path: polygon(0 0, 100% 0, 100% var(--wipe), 93.75% calc(var(--wipe) + 14px), 87.5% var(--wipe), 81.25% calc(var(--wipe) + 14px), 75% var(--wipe), 68.75% calc(var(--wipe) + 14px), 62.5% var(--wipe), 56.25% calc(var(--wipe) + 14px), 50% var(--wipe), 43.75% calc(var(--wipe) + 14px), 37.5% var(--wipe), 31.25% calc(var(--wipe) + 14px), 25% var(--wipe), 18.75% calc(var(--wipe) + 14px), 12.5% var(--wipe), 6.25% calc(var(--wipe) + 14px), 0% var(--wipe));
+}
+@keyframes jump-wipe {
+  from {
+    --wipe: -16px;
+  }
+  to {
+    --wipe: calc(100% + 16px);
+  }
+}
+html[data-lang-swap]::view-transition-old(root),
+html[data-lang-swap]::view-transition-new(root) {
+  animation-duration: 180ms;
+}
+
+/* ---------------------------------------------------------------- toasts (under the top bar: never over an action) */
+.toast-slot {
+  position: fixed;
+  z-index: 30;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.toast {
+  position: fixed;
+  z-index: 30;
+  left: 50%;
+  top: calc(66px + var(--safe-t));
+  transform: translateX(-50%);
+  width: max-content;
+  text-align: center;
+  box-shadow: 0 8px 22px -10px rgb(58 6 17 / 0.6);
+  max-width: calc(100vw - 40px);
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: var(--kumkum);
+  color: var(--haldi);
+  font-size: 15px;
+  font-weight: 620;
+  animation: toast-in 200ms var(--ease-out) both;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+}
+.closing-static {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+/* ---------------------------------------------------------------- reduced motion: a designed document */
+.doc {
+  position: relative;
+}
+.doc-sec {
+  position: relative;
+  padding: 96px 0 72px;
+  background-image: var(--grain, none);
+  background-size: 128px 128px;
+}
+.doc-sec.w-paper,
+.doc-sec.w-satak {
+  background-image: var(--grain-light, none);
+}
+.doc-inner {
+  width: var(--col);
+  margin-inline: auto;
+  padding-inline: var(--m);
+}
+.doc-couple {
+  display: block;
+  margin: 28px auto 0;
+  width: min(78vw, 360px);
+  height: auto;
+}
+.doc-title {
+  font-size: clamp(56px, 22vw, 120px);
+  text-align: center;
+  position: relative;
+  z-index: 0;
+}
+.doc-person {
+  display: block;
+  height: 62svh;
+  width: auto;
+  max-width: none;
+}
+
+/* ---------------------------------------------------------------- desktop: the story stays a centred column */
+@media (min-width: 900px) {
+  .welcome .lk-blessing,
+  .welcome .lk-date {
+    width: var(--col);
+    margin-inline: auto;
+  }
+}
+.intro-h2 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+.intro-logline {
+  font-size: 18px;
+}
+.timing-mask > .rise {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+}
+.timing-time {
+  min-width: 4.2em;
+}
+.timings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.fact-sub {
+  margin-bottom: 8px;
+}
+.fact-actions {
+  --mt: 14px;
+}
+.closing-invite {
+  margin-top: 10px;
+}
+.closing-actions {
+  --mt: 20px;
+}
+.closing-row {
+  justify-content: center;
+}
+.mangal-mark {
+  color: var(--haldi);
+  margin-bottom: 6px;
+}
+.sathiyo {
+  display: block;
+  margin: 0 auto;
+}
+
+/* ---------------------------------------------------------------- families: two houses under one toran */
+.houses {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 18px;
+  align-items: start;
+  padding-top: 26px;
+}
+.house {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.house-bride {
+  grid-column: 1;
+  grid-row: 1;
+  text-align: left;
+  align-items: flex-start;
+}
+.house-groom {
+  grid-column: 2;
+  grid-row: 1;
+  text-align: right;
+  align-items: flex-end;
+}
+.house > .mask {
+  max-width: 100%;
+}
+.house-side {
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.4;
+  color: var(--haldi);
+}
+.house-prefix {
+  margin-top: 10px;
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.3;
+  color: var(--haldi);
+}
+.house-name {
+  font-size: var(--name, 44px);
+  color: var(--haldi);
+  line-height: 1.06;
+}
+html[lang="en"] .house-name {
+  line-height: 0.98;
+}
+.house-rel {
+  margin-top: 12px;
+  font-size: 15px;
+  font-weight: 520;
+  line-height: 1.4;
+}
+.house-parents {
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.house-gp {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 480;
+  line-height: 1.45;
+}
+.house-place {
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 520;
+  line-height: 1.45;
+  color: var(--haldi);
+}
+.house-place + .house-place {
+  margin-top: 0;
+}
+.house-toran {
+  position: absolute;
+  left: var(--m);
+  right: var(--m);
+  top: 0;
+  height: 14px;
+  color: var(--haldi);
+}
+.house-thread {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 3px;
+  height: 1px;
+  background: currentColor;
+}
+.house-leaves {
+  position: absolute;
+  inset: 3px 0 0;
+  display: flex;
+  justify-content: space-between;
+}
+.house-leaf {
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.house-leaf:first-child,
+.house-leaf:last-child {
+  height: 11px;
+  clip-path: polygon(30% 0, 70% 0, 70% 64%, 100% 64%, 50% 100%, 0 64%, 30% 64%);
+}
+.house-knot {
+  width: 9px;
+  height: 9px;
+  margin-top: -4px;
+  background: currentColor;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.fam-closing {
+  color: var(--haldi);
+  font-size: 28px;
+  font-weight: 720;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+/* ---------------------------------------------------------------- shubh din: the day as the hero */
+.shubh-h {
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.5;
+  color: var(--haldi);
+}
+.shubh-lock {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  margin-top: 6px;
+  color: var(--haldi);
+}
+.shubh-day {
+  font-size: clamp(104px, 33vw, 150px);
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+}
+.shubh-day > .rise {
+  padding-top: 0.06em;
+}
+.shubh-dmy {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0.1em;
+  font-size: clamp(22px, 6.6vw, 28px);
+  font-weight: 720;
+  line-height: 1.18;
+}
+.shubh-rule {
+  height: 1px;
+  margin-top: 16px;
+  background: var(--haldi);
+  opacity: 0.7;
+}
+.shubh-cols {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 12px;
+}
+.shubh-hast {
+  text-align: right;
+}
+.shubh-count {
+  --mt: 18px;
+  margin-top: 18px;
+}
+.shubh .count {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  gap: 0;
+}
+.shubh .count-unit {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+.shubh .count-unit:last-child {
+  align-items: flex-end;
+}
+.shubh .count-digits {
+  font-size: clamp(30px, 9vw, 38px);
+  color: var(--haldi);
+  line-height: 1.2;
+}
+.shubh .count-unit .v-small {
+  line-height: 1.3;
+}
+
+/* ---------------------------------------------------------------- ceremony facts: the date anchors the frame */
+.w-pithi {
+  --fact-ink: var(--turmeric);
+}
+.w-sangeet {
+  --fact-ink: var(--gulabi);
+}
+.w-satak {
+  --fact-ink: var(--sindoor);
+}
+.w-lagna {
+  --fact-ink: var(--panetar);
+}
+.fact-date {
+  font-size: 24px;
+  font-weight: 720;
+  line-height: 1.35;
+  color: var(--fact-ink, currentColor);
+}
+.fact-venue {
+  margin-top: 6px;
+}
+.fact-dress {
+  margin-top: 4px;
+}
+.fact-dress-k {
+  font-weight: 650;
+}
+
+/* ---------------------------------------------------------------- closing: the final frame */
+.closing-final {
+  position: absolute;
+  left: 50%;
+  width: var(--col);
+  margin-left: calc(var(--col) / -2);
+  padding-inline: var(--m);
+  bottom: calc(max(18px, 3svh) + var(--safe-b));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.closing-actions {
+  max-width: 100%;
+}
+.btn-hero {
+  min-height: 56px;
+  padding: 12px 30px;
+  font-size: 19px;
+  font-weight: 650;
+  white-space: normal;
+  text-align: center;
+  box-shadow: 0 10px 24px -12px rgb(58 6 17 / 0.55);
+}
+.btn-quiet {
+  min-height: 48px;
+  padding: 8px 20px;
+  font-size: 17px;
+}
+
+/* ---------------------------------------------------------------- paper chapters: one heading voice */
+.paper-col {
+  width: var(--col);
+  margin-inline: auto;
+  padding-inline: var(--m);
+}
+.paper-h {
+  font-size: clamp(42px, 12.6vw, 58px);
+  color: var(--kumkum);
+  white-space: normal;
+  text-wrap: balance;
+}
+
+/* ---------------------------------------------------------------- hosts: the inside of a kankotri */
+.panel {
+  position: relative;
+  margin-top: 24px;
+  padding: 34px 22px 32px;
+  background: var(--grain, none) 0 0 / 128px 128px, var(--kumkum);
+  color: var(--panetar);
+  text-align: center;
+  --focus: var(--panetar);
+}
+.panel-corner {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border: 0 solid var(--haldi);
+}
+.panel-tl {
+  left: 10px;
+  top: 10px;
+  border-left-width: 1.5px;
+  border-top-width: 1.5px;
+}
+.panel-tr {
+  right: 10px;
+  top: 10px;
+  border-right-width: 1.5px;
+  border-top-width: 1.5px;
+}
+.panel-bl {
+  left: 10px;
+  bottom: 10px;
+  border-left-width: 1.5px;
+  border-bottom-width: 1.5px;
+}
+.panel-br {
+  right: 10px;
+  bottom: 10px;
+  border-right-width: 1.5px;
+  border-bottom-width: 1.5px;
+}
+.panel-title {
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.5;
+  color: var(--haldi);
+  margin-bottom: 6px;
+}
+.panel-group li {
+  font-size: 17px;
+  font-weight: 480;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.panel-group li + li {
+  margin-top: 4px;
+}
+.panel-lead .panel-title {
+  font-size: 18px;
+}
+.panel-lead li {
+  font-size: 21px;
+  font-weight: 650;
+  line-height: 1.42;
+  color: var(--haldi);
+}
+.panel-lead li + li {
+  margin-top: 8px;
+}
+/* bandhani dots between the groups (a printed ornament, not a rule) */
+.panel-dots {
+  display: block;
+  width: 54px;
+  height: 6px;
+  margin: 24px auto 18px;
+  background: radial-gradient(circle, var(--haldi) 0 2px, transparent 2.6px) 0 50% / 11px 6px repeat-x;
+  opacity: 0.85;
+}
+
+/* the kids' tahuko: a rubber stamp of type in kumkum ink, pressed once */
+.stamp {
+  position: relative;
+  margin: 58px auto 0;
+  max-width: 336px;
+  padding: 30px 20px 20px;
+  color: var(--kumkum);
+  text-align: center;
+  border: 3px solid currentColor;
+  border-radius: 20px;
+  box-shadow:
+    inset 0 0 0 5px var(--haldi),
+    inset 0 0 0 6.5px currentColor;
+  transform: rotate(-4deg);
+  mix-blend-mode: multiply;
+}
+.stamp-tab {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translate(-50%, -58%);
+  padding: 3px 14px 4px;
+  border-radius: 999px;
+  background: var(--kumkum);
+  color: var(--haldi);
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.stamp-line {
+  font-size: clamp(26px, 7.6vw, 32px);
+  white-space: normal;
+  line-height: 1.24;
+  font-variation-settings: "wght" 760, "wdth" 106;
+  text-wrap: balance;
+}
+html[lang="en"] .stamp-line {
+  line-height: 1.08;
+}
+.stamp-names {
+  margin-top: 12px;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+.stamp-wait {
+  opacity: 0;
+}
+.stamp-on {
+  animation: stamp-press 480ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+@keyframes stamp-press {
+  0% {
+    opacity: 0;
+    transform: rotate(-12deg) scale(1.5);
+  }
+  55% {
+    opacity: 1;
+    transform: rotate(-3deg) scale(0.96);
+  }
+  78% {
+    transform: rotate(-4.4deg) scale(1.012);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-4deg) scale(1);
+  }
+}
+
+/* ---------------------------------------------------------------- gallery: a snap strip, an index, a viewer */
+.gallery {
+  min-height: 100svh;
+  padding: 11svh 0 9svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.gal-strip {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 22px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+  scrollbar-width: none;
+  /* width and end padding are set from the frames' sizes, so the first and the last photo can centre */
+  margin-inline: auto;
+}
+.gal-strip::-webkit-scrollbar {
+  display: none;
+}
+.gal-slide {
+  flex: none;
+  display: grid;
+  place-items: center;
+  scroll-snap-align: center;
+  scroll-snap-stop: normal;
+  view-timeline: --slide inline;
+}
+.gal-frame {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 3px;
+  transition: scale 160ms var(--ease-out);
+}
+.gal-frame:active {
+  scale: 0.975;
+}
+.gal-frame:focus-visible {
+  /* inside the frame: the strip clips anything outside it vertically */
+  outline: 3px solid var(--neel);
+  outline-offset: -3px;
+}
+.gal-img {
+  position: absolute;
+  left: -7%;
+  top: 0;
+  width: 114%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 360ms var(--ease-out);
+}
+.gal-img-in {
+  opacity: 1;
+}
+@supports (animation-timeline: view()) {
+  /* the photo drifts inside its frame as the strip moves: a quiet depth, on the compositor */
+  .gal-frame .gal-img {
+    animation: gal-drift linear both;
+    animation-timeline: --slide;
+    animation-range: cover;
+  }
+}
+@keyframes gal-drift {
+  from {
+    transform: translate3d(6%, 0, 0);
+  }
+  to {
+    transform: translate3d(-6%, 0, 0);
+  }
+}
+.gal-foot {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: end;
+  column-gap: 14px;
+  margin-top: 18px;
+}
+.gal-count {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--kumkum);
+}
+.gal-now {
+  font-size: 46px;
+  line-height: 0.9;
+  min-width: 0.62em;
+}
+.gal-total {
+  font-size: 18px;
+  font-weight: 650;
+}
+.gal-cap {
+  align-self: center;
+  font-size: 15px;
+  font-weight: 520;
+  line-height: 1.4;
+  min-height: 2.8em;
+  display: flex;
+  align-items: center;
+}
+.gal-ctrl {
+  display: flex;
+  gap: 8px;
+}
+.gal-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--kumkum);
+  box-shadow: inset 0 0 0 1.5px var(--kumkum);
+  transition:
+    transform 140ms var(--ease-out),
+    opacity 140ms var(--ease-out),
+    background-color 140ms var(--ease-out);
+}
+.gal-btn:active {
+  transform: scale(0.92);
+  background-color: color-mix(in srgb, var(--kumkum) 12%, transparent);
+}
+.gal-btn[aria-disabled="true"] {
+  opacity: 0.4;
+}
+
+.viewer {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  background: var(--raat);
+  color: var(--panetar);
+  --focus: var(--panetar);
+  animation: viewer-in 220ms var(--ease-out) both;
+}
+@keyframes viewer-in {
+  from {
+    opacity: 0;
+  }
+}
+.viewer-track {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(100svh - 128px - var(--safe-b));
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.viewer-track::-webkit-scrollbar {
+  display: none;
+}
+.viewer-slide {
+  flex: none;
+  width: 100vw;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding-top: 64px;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+.viewer-ph {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  animation: viewer-photo 260ms var(--ease-out) both;
+}
+@keyframes viewer-photo {
+  from {
+    transform: scale(0.96);
+  }
+}
+.viewer-ph .gal-img {
+  left: 0;
+  width: 100%;
+  object-fit: contain;
+}
+.viewer-foot {
+  position: absolute;
+  left: 50%;
+  bottom: calc(16px + var(--safe-b));
+  width: var(--col);
+  margin-left: calc(var(--col) / -2);
+  padding-inline: var(--m);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 96px;
+}
+.viewer-cap {
+  font-size: 17px;
+  font-weight: 520;
+  line-height: 1.45;
+}
+.viewer-count {
+  display: block;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--haldi);
+}
+.viewer-nav {
+  display: flex;
+  gap: 8px;
+  flex: none;
+}
+.viewer-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--panetar);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--panetar) 70%, transparent);
+  transition:
+    transform 140ms var(--ease-out),
+    opacity 140ms var(--ease-out);
+}
+.viewer-btn:active {
+  transform: scale(0.92);
+}
+.viewer-btn[aria-disabled="true"] {
+  opacity: 0.35;
+}
+.viewer-close {
+  position: absolute;
+  top: calc(12px + var(--safe-t));
+  right: max(12px, calc(50vw - var(--col) / 2 + var(--m) - 12px));
+}
+
+/* ---------------------------------------------------------------- recap: an index of the four ceremonies */
+.recap {
+  padding-top: 14svh;
+}
+.idx {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 24px;
+}
+.idx-item {
+  position: relative;
+  padding: 18px 20px 22px;
+  border-radius: 22px;
+  background-image: var(--grain, none);
+  background-size: 128px 128px;
+}
+.idx-item.w-satak {
+  background-image: var(--grain-light, none);
+}
+.idx-jump {
+  display: grid;
+  grid-template-columns: 1fr;
+  width: 100%;
+  text-align: left;
+  border-radius: 14px;
+  padding: 4px;
+  margin: -4px;
+  transition: transform 140ms var(--ease-out);
+}
+.idx-jump:active {
+  transform: scale(0.985);
+}
+.idx-date {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  color: var(--idx-ink);
+}
+.idx-day {
+  font-size: 72px;
+  line-height: 0.86;
+}
+.idx-dm {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 2px;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.25;
+}
+.idx-title {
+  margin-top: 12px;
+  font-size: 26px;
+  font-weight: 760;
+  line-height: 1.25;
+  color: var(--idx-ink);
+}
+.idx-sub {
+  font-size: 15px;
+  font-weight: 520;
+  line-height: 1.45;
+}
+.idx-body {
+  margin-top: 8px;
+}
+.idx-times {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 12px;
+  margin-top: 8px;
+}
+.idx-actions {
+  margin-top: 14px;
+}
+
+/* ---------------------------------------------------------------- the entrance, under the kept wave (once)
+   12 Dec (owner: the open must stay smooth): the wave uncovers a finished cover. Names, blessing, date and dabs are
+   printed before the reveal; what moves is the camera easing back from the press's lean (1.07 to 1) and each name's
+   kesar plate settling into register as the wave crosses it. Before, everything but the couple waited for the
+   sweep's end, so the wave uncovered a bare kumkum set for about a second. */
+html[data-entrance="on"] .z-stage {
+  transform-origin: 50% 66%;
+  animation: ent-camera 1700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+html[data-entrance="on"] .cover .cover-hint {
+  animation: hint-in 600ms var(--ease-out) 1900ms both;
+}
+@keyframes ent-camera {
+  from {
+    transform: scale(1.07);
+  }
+  to {
+    transform: none;
+  }
+}
+/* two-ink registration (wow pass): a kesar plate of each name lands a little out of register, then settles exactly
+   under the haldi as the name thickens, and is gone once it is in register */
+html[data-entrance="on"] .cover .lk-name {
+  isolation: isolate;
+}
+html[data-entrance="on"] .cover .lk-name::before {
+  content: attr(data-ink);
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding-block: inherit;
+  z-index: -1;
+  color: var(--kesar);
+  animation: ent-reg 1000ms cubic-bezier(0.25, 0.6, 0.15, 1) 380ms both;
+}
+html[data-entrance="on"] .cover .lk-name + .lk-name::before {
+  animation-delay: 520ms;
+}
+@keyframes ent-reg {
+  0% {
+    transform: translate(-0.06em, 0.05em);
+    opacity: 1;
+  }
+  72% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 0;
+  }
+}
+.idx-actions {
+  gap: 10px;
+}
+.idx-actions .btn {
+  padding-inline: 16px;
+  font-size: 16px;
+}
+@media (max-width: 380px) {
+  .idx-item {
+    padding-inline: 16px;
+  }
+}
+.houses-still {
+  position: relative;
+}
+.houses-still .house-toran {
+  left: 0;
+  right: 0;
+}
+
+/* press states for the top bar */
+.pill {
+  transition:
+    background-color 240ms var(--ease-out),
+    color 240ms var(--ease-out),
+    scale 140ms var(--ease-out);
+}
+.snd:active,
+.pick:active {
+  scale: 0.95;
+}
+.seg-btn {
+  transition:
+    background-color 180ms var(--ease-out),
+    color 180ms var(--ease-out),
+    scale 140ms var(--ease-out);
+}
+.seg-btn:active {
+  scale: 0.92;
+}
+.btn {
+  transition:
+    transform 140ms var(--ease-out),
+    background-color 140ms var(--ease-out);
+}
+.btn-secondary:active {
+  background-color: color-mix(in srgb, var(--btn-line, var(--kumkum)) 14%, transparent);
+}
+
+/* ---------------------------------------------------------------- the RSVP's burst (wow pass, under 700 ms, once per tap) */
+.burst {
+  position: fixed;
+  z-index: 19;
+  pointer-events: none;
+}
+.burst-dot {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--kumkum);
+  will-change: transform, opacity;
+}
+/* a bandhani knot: haldi in a kumkum ring, so the haldi dots still read on the haldi paper */
+.burst-knot {
+  background: radial-gradient(circle closest-side, var(--haldi) 0 54%, var(--kumkum) 60% 100%);
+}
